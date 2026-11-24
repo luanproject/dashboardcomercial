@@ -1118,6 +1118,7 @@ function avisoPeriodo(){
     if(dmDe(S.d1)>META.cut)return `<span>Os dados de ${META.y1} vão até <b>${fim}/${META.y1}</b>. Dias depois dessa data aparecem sem faturamento.</span>`;
     return '';
   }
+  if(S.m1>META.cutM)return `<span>Os dados de ${META.y1} vão até <b>${fim}/${META.y1}</b>. Os meses seguintes ainda não têm faturamento em ${META.y1}, então a comparação inclui meses inteiros de ${META.y0} contra zero.</span>`;
   if(!(META.parcial&&S.m1===META.cutM))return '';
   return S.mesCheio
     ?`<span><b>${mes}/${META.y1}</b> está incompleto (dados até <b>${fim}</b>) e foi comparado com o mês inteiro de ${META.y0}.</span><button data-cheio="1">Comparar só até ${fim}</button>`
@@ -1241,6 +1242,7 @@ function iniciar(tabela,nome,modificado){
     META.dmin=mn;META.dmax=mx;META.cut=cut;META.cutM=cut<0?-1:Math.floor(cut/100);META.cutD=cut<0?0:cut%100;
     META.parcial=cut>=0&&META.cutD<new Date(Date.UTC(d.y1,META.cutM+1,0)).getUTCDate();
     if(cut>=0){S.d0=isoD(d.y1,META.cutM,1);S.d1=isoD(d.y1,META.cutM,META.cutD)}else META.temData=false;
+    if(cut>=0&&META.cutM<S.m1)S.m1=Math.max(S.m0,META.cutM);   /* meses depois do último dado de ${y1} (ex.: dez só em ${y0}) não entram por padrão */
   }
   S.modo='mes';S.mesCheio=false;
   $('#loader').innerHTML='';$('#main').hidden=false;$('#tv').hidden=false;
