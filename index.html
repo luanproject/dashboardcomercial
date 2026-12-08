@@ -116,6 +116,32 @@ input[type=date]{font:14px system-ui,sans-serif;color:var(--ink);background:var(
 .chart .projb{stroke:var(--y1);stroke-width:1.5;stroke-dasharray:4 3}
 .leg .dash{width:16px;height:0;border-top:2px dashed var(--trend);border-radius:0}
 .leg .hatch{background:var(--y1);opacity:.3;border:1px dashed var(--y1)}
+#pdig{display:grid;gap:14px}
+.digtop{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:12px;align-items:end;margin-bottom:12px}
+.digtop label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.digtot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dt{border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:92px;background:var(--bg)}
+.dt span{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.dt b{font-size:15px}
+.digt table{min-width:880px}
+.digt td{padding:3px 4px;vertical-align:middle}
+.digt input{width:100%;min-width:62px;border:1px solid transparent;background:transparent;color:var(--ink);font:13px/1 system-ui,sans-serif;height:32px;padding:0 6px;border-radius:6px}
+.digt input:hover{border-color:var(--line)}
+.digt input:focus{border-color:var(--accent);background:var(--surface);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.digt input.n{text-align:right}
+.digt .ci{min-width:106px;font-variant-numeric:tabular-nums}
+.digt .dsc{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.digt .falta{color:var(--bad)}
+.digt tr.off td{opacity:.42}
+.digt tr.none{display:none}
+#digc:empty+p,.digvazio{color:var(--muted)}
+.digt .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font:16px/1 system-ui,sans-serif;padding:4px 8px}
+.digt .x:hover{color:var(--bad)}
+.digbt{display:flex;gap:8px;flex-wrap:wrap}
+.digfill{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.digfill label{display:flex;flex-direction:column;gap:3px}
+.digfill input{width:94px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:13px system-ui,sans-serif;padding:0 6px;text-align:right}
+@media(max-width:700px){.digtop{grid-template-columns:1fr}.digtot{justify-content:flex-start}.digt .dsc{max-width:200px}}
 .empbar{margin-bottom:12px}.marcasel{display:flex;flex-direction:column;gap:5px}.marcasel .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}.marcasel .empbar{margin:0}.empbar .seg button{display:inline-flex;align-items:center;gap:6px}.empbar .sq{width:10px;height:10px;border-radius:2px;display:inline-block;margin:0}.empbar button[aria-pressed=true] .sq{box-shadow:0 0 0 2px #fff}
 .sec2{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
 .mh2{font-size:12.5px;color:var(--ink2);margin:-2px 0 6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -211,6 +237,7 @@ body.tv .seg button{height:40px;font-size:14px}
     <div class="hbtns">
       <div class="seg" id="vis" role="group" aria-label="Modo de apresentação" hidden></div>
       <div class="seg" id="modo" role="group" aria-label="Forma de escolher o período" hidden></div>
+      <button class="icon-btn" id="dig" hidden title="Montar pedido, copiar para o sistema e simular desconto" aria-pressed="false" style="padding:0 12px;font:600 13px system-ui,sans-serif">Digitação rápida</button>
       <button class="icon-btn" id="tv" hidden title="Tela cheia para apresentação (atalho: T)" style="padding:0 12px;font:600 13px system-ui,sans-serif">Modo TV</button>
       <button class="icon-btn" id="sair" hidden title="Sair e voltar para a tela de login" style="padding:0 12px;font:600 13px system-ui,sans-serif">Sair</button>
       <button class="icon-btn" id="theme" title="Alternar tema claro/escuro" aria-label="Alternar tema" style="padding:0 12px;font:600 13px system-ui,sans-serif">Tema</button>
@@ -218,11 +245,14 @@ body.tv .seg button{height:40px;font-size:14px}
   </header>
   <div id="loader"></div>
   <main id="main" hidden>
-    <div class="filters" id="filters"></div>
-    <nav class="tabs" id="tabs" role="tablist"></nav>
-    <section id="view"></section>
-    <div id="aviso" style="margin-top:14px"></div>
-    <p class="foot" id="foot"></p>
+    <div id="dash">
+      <div class="filters" id="filters"></div>
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+      <section id="view"></section>
+      <div id="aviso" style="margin-top:14px"></div>
+      <p class="foot" id="foot"></p>
+    </div>
+    <section id="pdig" hidden></section>
   </main>
 </div>
 <div class="tt" id="tt"></div>
@@ -1297,7 +1327,7 @@ function iniciar(tabela,nome,modificado){
     if(cut>=0&&META.cutM<S.m1)S.m1=Math.max(S.m0,META.cutM);   /* meses depois do último dado de ${y1} (ex.: dez só em ${y0}) não entram por padrão */
   }
   S.modo='mes';S.mesCheio=false;
-  $('#loader').innerHTML='';$('#main').hidden=false;$('#tv').hidden=false;
+  $('#loader').innerHTML='';$('#main').hidden=false;$('#tv').hidden=false;$('#dig').hidden=false;
   S.vis='gestor';
   $('#foot').textContent=`Base: ${nome}${modificado?' · atualizada em '+modificado:''} · ${NUM.format(d.rows.length)} linhas`;
   draw();
@@ -1318,6 +1348,274 @@ function pedirArquivo(msg){
     catch(err){$('#err').innerHTML=`<div class="err">${esc(err.message)}</div>`}
   });
 }
+/* =====================================================================
+   PÁGINA DIGITAÇÃO RÁPIDA (pedido, bloco copiar-e-colar e simulador de desconto)
+   A base de itens e os preços por cliente vêm do arquivo digitacao.enc,
+   gerado por ferramentas/digitacao.html com o mesmo usuário e senha.
+   ===================================================================== */
+const DG={aberta:false,base:null,estado:'',cli:'',linhas:[],sim:[]};
+const LN=()=>({c:'',qc:'',qp:'',pt:'',pc:'',pcm:false,pol:'',cam:'',pro:'',neg:''});
+const SM=()=>({t:'',p:'',d:''});
+function nbr(v){
+  let s=String(v==null?'':v).trim();if(!s)return 0;
+  s=s.replace(/[^\d.,-]/g,'');
+  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  const n=parseFloat(s);return isFinite(n)?n:0;
+}
+const n2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const n3=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3});
+const ucod=v=>String(v==null?'':v).trim().toUpperCase();
+const itemDe=c=>{const b=DG.base;if(!b||!c)return null;return b.itens.get(c)||b.itens.get(c.replace(/^0+/,''))||null};
+const precoDe=c=>{const b=DG.base;if(!b||!DG.cli||!c)return 0;return b.precos.get(DG.cli+'|'+c)||b.precos.get(DG.cli+'|'+c.replace(/^0+/,''))||0};
+function digSalvar(){
+  try{localStorage.setItem('dsh_dig',JSON.stringify({cli:DG.cli,linhas:DG.linhas,sim:DG.sim}))}catch(_){}
+}
+function digCarregarLocal(){
+  try{const j=JSON.parse(localStorage.getItem('dsh_dig')||'null');
+    if(j&&Array.isArray(j.linhas)){DG.cli=j.cli||'';DG.linhas=j.linhas.map(l=>Object.assign(LN(),l));DG.sim=(j.sim||[]).map(s=>Object.assign(SM(),s))}}catch(_){}
+  while(DG.linhas.length<12)DG.linhas.push(LN());
+  while(DG.sim.length<6)DG.sim.push(SM());
+}
+async function carregarBaseDig(){
+  if(DG.base||DG.estado==='carregando')return;
+  DG.estado='carregando';
+  let st='erro';
+  try{
+    const r=await fetch('digitacao.enc?v='+Date.now());
+    if(!r.ok||(r.headers.get('content-type')||'').includes('text/html'))throw new Error('semarquivo');
+    const u8=new Uint8Array(await r.arrayBuffer());
+    if(String.fromCharCode(...u8.slice(0,4))!=='DIG1')throw new Error('formato');
+    let raw=null;try{raw=sessionStorage.getItem('dsh_key')||localStorage.getItem('dsh_key')}catch(_){}
+    if(!raw)throw new Error('semchave');
+    const key=await crypto.subtle.importKey('raw',b64d(raw),'AES-GCM',false,['decrypt']);
+    const pt=await abrir(u8,key);
+    if(!pt)throw new Error('senha');
+    const txt=new TextDecoder().decode(await new Response(new Blob([new Uint8Array(pt)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const j=JSON.parse(txt), itens=new Map(), precos=new Map(), cls=new Set();
+    (j.itens||[]).forEach(a=>itens.set(ucod(a[0]),{d:a[1]||'',pb:+a[2]||0,pl:+a[3]||0}));
+    (j.precos||[]).forEach(a=>{const cc=String(a[0]).trim();cls.add(cc);precos.set(cc+'|'+ucod(a[1]),+a[2]||0)});
+    DG.base={itens,precos,gerado:j.gerado||'',clientes:[...cls]};
+    st='ok';
+  }catch(e){st=['semarquivo','semchave','senha','formato'].includes(e.message)?e.message:'erro'}
+  DG.estado=st;
+  if(DG.aberta)renderDig();
+}
+function digClientes(){
+  const m=new Map();
+  try{if(META&&META.codMat)Object.keys(META.codMat).forEach(c=>m.set(String(c),META.codMat[c]||''))}catch(_){}
+  if(DG.base)DG.base.clientes.forEach(c=>{if(!m.has(c))m.set(c,'')});
+  return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'pt',{numeric:true}));
+}
+const CAB_COPIA=['CÓDIGO','Qtd','POLÍTICA','DESC CAMPA','DESC PROMO','DESC NEGOCI'];
+function linhaHtml(l,i){
+  return `<tr data-i="${i}"><td><input class="ci" data-f="c" data-i="${i}" list="digdl" value="${esc(l.c)}" autocomplete="off" spellcheck="false" placeholder="código"></td>`+
+  `<td class="dsc" data-d="${i}"></td><td class="r" data-pb="${i}"></td><td class="r" data-pt="${i}"></td>`+
+  `<td><input class="n" data-f="qc" data-i="${i}" value="${esc(l.qc)}" inputmode="decimal"></td>`+
+  `<td><input class="n" data-f="qp" data-i="${i}" value="${esc(l.qp)}" inputmode="decimal"></td>`+
+  `<td><input class="n" data-f="pt" data-i="${i}" value="${esc(l.pt)}" inputmode="decimal"></td>`+
+  `<td><input class="n" data-f="pc" data-i="${i}" value="${esc(l.pc)}" inputmode="decimal"></td>`+
+  `<td class="r" data-ds="${i}"></td><td><button class="x" data-del="${i}" title="Remover linha" aria-label="Remover linha">×</button></td></tr>`;
+}
+function copiaHtml(l,i){
+  return `<tr data-ci="${i}"><td data-cc="${i}"></td><td class="r" data-cq="${i}"></td>`+
+  ['pol','cam','pro','neg'].map(f=>`<td><input class="n" data-f="${f}" data-i="${i}" value="${esc(l[f])}" inputmode="decimal" placeholder="0"></td>`).join('')+'</tr>';
+}
+function avisoBase(){
+  const t={semarquivo:'Ainda não encontrei o arquivo <b>digitacao.enc</b> junto com o site. Gere-o em <b>ferramentas/digitacao.html</b>, a partir da sua planilha, e publique no GitHub. Sem ele dá para usar a página, mas digitando descrição e preços à mão.',
+    semchave:'Entre com usuário e senha (em vez de abrir uma planilha do computador) para o site conseguir abrir o digitacao.enc.',
+    senha:'O <b>digitacao.enc</b> foi gerado com outro usuário ou senha. Gere de novo usando os mesmos dados do dashboard.',
+    formato:'O arquivo <b>digitacao.enc</b> não está no formato esperado. Gere-o de novo em ferramentas/digitacao.html.',
+    erro:'Não consegui abrir o <b>digitacao.enc</b>. Gere-o de novo em ferramentas/digitacao.html.',
+    carregando:'Abrindo a base de itens…'}[DG.estado];
+  return t?`<div class="notice"><span>${t}</span></div>`:'';
+}
+function renderDig(){
+  const cls=digClientes(), temP=c=>DG.base&&DG.base.clientes.includes(c);
+  let h=avisoBase();
+  h+=`<div class="card"><div class="ch"><h3>Pedido</h3>
+    <div class="digbt">
+      <button class="more" data-dig="add">+ 5 linhas</button>
+      <button class="more" data-dig="limpar">Limpar pedido</button>
+    </div></div>
+    <div class="digtop">
+      <label class="full">Cliente<select id="dig-cli"><option value="">Sem cliente (preço à mão)</option>${cls.map(([c,n])=>`<option value="${esc(c)}" ${DG.cli===c?'selected':''}>${esc(c)}${n?' — '+esc(n):''}${temP(c)?' · com preços':''}</option>`).join('')}</select></label>
+      <div class="digtot" id="digtot"></div>
+    </div>
+    <div class="tw digt"><table><thead><tr><th>Código</th><th>Descrição</th><th class="r">Peso item</th><th class="r">Peso total</th><th class="r">Qtd cliente</th><th class="r">Qtd pedido</th><th class="r">Preço tabela</th><th class="r">Preço cliente</th><th class="r">Desc %</th><th></th></tr></thead><tbody id="digb">${DG.linhas.map(linhaHtml).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Digite o código ou parte do nome do produto: a descrição, o peso bruto e o preço do cliente são preenchidos sozinhos. Dá para colar uma coluna inteira de códigos (ou códigos e quantidades) direto no campo de código. <b>Enter</b> pula para a quantidade.</p>
+    <datalist id="digdl"></datalist></div>`;
+  h+=`<div class="card"><div class="ch"><h3>Digitação rápida — só copiar e colar</h3>
+    <div class="digbt"><button class="more" data-dig="copiar">Copiar tudo</button><button class="more" data-dig="copiar2">Copiar só código e quantidade</button></div></div>
+    <div class="digfill">Aplicar a todas as linhas:${['pol','cam','pro','neg'].map((f,k)=>`<label>${CAB_COPIA[k+2]}<input class="n" data-fill="${f}" inputmode="decimal" placeholder="0"></label>`).join('')}<button class="more" data-dig="aplicar">Aplicar</button></div>
+    <div class="tw digt"><table><thead><tr>${CAB_COPIA.map((c,k)=>`<th${k?' class="r"':''}>${c}</th>`).join('')}</tr></thead><tbody id="digc">${DG.linhas.map(copiaHtml).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Só entram as linhas com código e quantidade. O botão copia já no formato das colunas do sistema; é só colar.</p></div>`;
+  h+=`<div class="card"><div class="ch"><h3>Simulador de desconto</h3><div class="digbt"><button class="more" data-dig="addsim">+ 3 linhas</button></div></div>
+    <div class="tw digt"><table><thead><tr><th class="r">Preço tabela</th><th class="r">Preço cliente</th><th class="r">Desc %</th><th></th></tr></thead><tbody id="digs">${DG.sim.map((s,i)=>`<tr><td><input class="n" data-s="t" data-i="${i}" value="${esc(s.t)}" inputmode="decimal"></td><td><input class="n" data-s="p" data-i="${i}" value="${esc(s.p)}" inputmode="decimal"></td><td><input class="n" data-s="d" data-i="${i}" value="${esc(s.d)}" inputmode="decimal"></td><td class="r"><button class="x" data-dels="${i}" title="Limpar linha" aria-label="Limpar linha">×</button></td></tr>`).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Preencha dois campos que o terceiro sai sozinho: preço tabela e preço cliente dão o desconto; preço tabela e desconto dão o preço do cliente.</p></div>`;
+  const b=DG.base;
+  h+=`<p class="foot">${b?`Base de itens: ${b.itens.size.toLocaleString('pt-BR')} produtos e ${b.precos.size.toLocaleString('pt-BR')} preços${b.gerado?`, gerada em ${b.gerado.split('-').reverse().join('/')}`:''}. O pedido fica salvo neste aparelho.`:'O pedido fica salvo neste aparelho.'}</p>`;
+  $('#pdig').innerHTML=h;
+  atualizarDig();
+}
+function atualizarLinha(i){
+  const l=DG.linhas[i];if(!l)return;
+  const c=ucod(l.c), it=itemDe(c), p=$(`#pdig [data-pb="${i}"]`);
+  if(!p)return;
+  const dsc=$(`#pdig [data-d="${i}"]`), tot=$(`#pdig [data-pt="${i}"]`), ds=$(`#pdig [data-ds="${i}"]`);
+  dsc.textContent=it?it.d:(c?'código não encontrado na base':'');
+  dsc.className='dsc'+(c&&!it?' falta':'');
+  p.textContent=it&&it.pb?n3(it.pb):'';
+  const qp=nbr(l.qp);
+  tot.textContent=it&&it.pb&&qp?n3(it.pb*qp):'';
+  if(!l.pcm){const pr=precoDe(c);const inp=$(`#pdig input[data-f="pc"][data-i="${i}"]`);
+    const v=pr?n2(pr):'';if(inp&&inp.value!==v&&document.activeElement!==inp){inp.value=v;l.pc=v}}
+  const pt=nbr(l.pt), pc=nbr(l.pc);
+  ds.textContent=pt>0&&pc>0?n2((pt-pc)/pt*100)+'%':'';
+  ds.className='r'+(pt>0&&pc>0&&(pt-pc)/pt*100<0?' falta':'');
+  const cc=$(`#pdig [data-cc="${i}"]`), cq=$(`#pdig [data-cq="${i}"]`), tr=$(`#pdig [data-ci="${i}"]`);
+  if(cc){cc.textContent=c;cq.textContent=qp?String(l.qp).trim():'';tr.className=c?(qp?'':'off'):'none'}
+}
+function atualizarDig(){
+  let itens=0,qtd=0,peso=0,valor=0,base=0,comD=0;
+  DG.linhas.forEach((l,i)=>{
+    atualizarLinha(i);
+    const c=ucod(l.c), it=itemDe(c), qp=nbr(l.qp);
+    if(!c||!qp)return;
+    itens++;qtd+=qp;
+    if(it&&it.pb)peso+=it.pb*qp;
+    const pc=nbr(l.pc), pt=nbr(l.pt);
+    if(pc>0)valor+=pc*qp;
+    if(pt>0&&pc>0){base+=pt*qp;comD+=pc*qp}
+  });
+  const d=base>0&&comD>0?(base-comD)/base*100:null;
+  const box=(l,v)=>`<div class="dt"><span>${l}</span><b>${v}</b></div>`;
+  const el=$('#digtot');
+  if(el)el.innerHTML=box('Itens',String(itens))+box('Qtd total',qtd?n2(qtd).replace(',00',''):'0')+box('Peso total',peso?n3(peso)+' kg':'—')+box('Valor total',valor?BRL2.format(valor):'—')+(d!=null?box('Desc. médio',n2(d)+'%'):'');
+  digSalvar();
+}
+function sugestoes(txt){
+  const dl=$('#digdl');if(!dl||!DG.base)return;
+  const q=String(txt||'').trim().toUpperCase();
+  if(q.length<2){dl.innerHTML='';return}
+  const qn=q.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const out=[];
+  for(const [cod,it] of DG.base.itens){
+    if(cod.startsWith(q)||it.d.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(qn)){out.push(`<option value="${esc(cod)}">${esc(it.d)}</option>`);if(out.length>=25)break}
+  }
+  dl.innerHTML=out.join('');
+}
+function addLinhas(n){
+  const tb=$('#digb'), tc=$('#digc');
+  for(let k=0;k<n;k++){
+    const i=DG.linhas.length, l=LN();DG.linhas.push(l);
+    if(tb)tb.insertAdjacentHTML('beforeend',linhaHtml(l,i));
+    if(tc)tc.insertAdjacentHTML('beforeend',copiaHtml(l,i));
+  }
+}
+function textoCopia(so2){
+  const out=[];
+  DG.linhas.forEach(l=>{
+    const c=ucod(l.c), q=String(l.qp||'').trim();
+    if(!c||!nbr(q))return;
+    out.push(so2?[c,q].join('\t'):[c,q,l.pol||'0',l.cam||'0',l.pro||'0',l.neg||'0'].join('\t'));
+  });
+  return out.join('\n');
+}
+async function copiarDig(so2,btn){
+  const txt=textoCopia(so2), rot=btn.textContent;
+  if(!txt){btn.textContent='Nada para copiar';setTimeout(()=>btn.textContent=rot,1600);return}
+  let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(_){
+    try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(__){}
+  }
+  const n=txt.split('\n').length;
+  btn.textContent=ok?`✓ ${n} linha${n>1?'s':''} copiada${n>1?'s':''}`:'Não consegui copiar';
+  setTimeout(()=>btn.textContent=rot,2000);
+}
+function simCalc(i,campo){
+  const s=DG.sim[i];if(!s)return;
+  const t=nbr(s.t), p=nbr(s.p), d=nbr(s.d);
+  const set=(f,v)=>{s[f]=v;const el=$(`#pdig input[data-s="${f}"][data-i="${i}"]`);if(el&&document.activeElement!==el)el.value=v};
+  if(campo==='d'){if(t>0&&String(s.d).trim()!=='')set('p',n2(t*(1-d/100)))}
+  else if(t>0&&p>0)set('d',n2((t-p)/t*100));
+  else if(campo==='t'&&t>0&&String(s.d).trim()!==''&&!p)set('p',n2(t*(1-d/100)));
+  digSalvar();
+}
+function abrirDig(v){
+  DG.aberta=v;
+  $('#dash').hidden=v;$('#pdig').hidden=!v;
+  $('#dig').textContent=v?'Voltar ao painel':'Digitação rápida';
+  $('#dig').setAttribute('aria-pressed',v?'true':'false');
+  ['vis','modo','tv'].forEach(id=>{const e=$('#'+id);if(e)e.style.display=v?'none':''});
+  if(v){
+    if(!DG.linhas.length)digCarregarLocal();
+    $('#ttl').textContent='Digitação rápida';
+    $('#sub').textContent='Monte o pedido, copie para o sistema e simule descontos';
+    renderDig();
+    if(!DG.base)carregarBaseDig();
+    scrollTo({top:0});
+    const f=$('#pdig input[data-f="c"]');if(f&&innerWidth>700)f.focus();
+  }else{draw();scrollTo({top:0})}
+}
+$('#pdig').addEventListener('input',e=>{
+  const t=e.target, i=+t.dataset.i;
+  if(t.id==='dig-cli'){DG.cli=t.value;DG.linhas.forEach(l=>{if(!l.pcm){l.pc='';}});atualizarDig();return}
+  if(t.dataset.f!==undefined&&!isNaN(i)){
+    const f=t.dataset.f, l=DG.linhas[i];if(!l)return;
+    if(f==='pc')l.pcm=t.value.trim()!=='';
+    l[f]=t.value;
+    if(f==='c'){sugestoes(t.value);
+      if(i===DG.linhas.length-1&&t.value.trim())addLinhas(1);
+      if(!l.pcm)l.pc='';}
+    atualizarDig();return;
+  }
+  if(t.dataset.s!==undefined&&!isNaN(i)){DG.sim[i][t.dataset.s]=t.value;simCalc(i,t.dataset.s)}
+});
+$('#pdig').addEventListener('click',e=>{
+  const b=e.target.closest('[data-dig],[data-del],[data-dels]');if(!b)return;
+  if(b.dataset.del!==undefined){const i=+b.dataset.del;DG.linhas[i]=LN();renderDig();return}
+  if(b.dataset.dels!==undefined){const i=+b.dataset.dels;DG.sim[i]=SM();renderDig();return}
+  const a=b.dataset.dig;
+  if(a==='add')addLinhas(5);
+  else if(a==='addsim'){DG.sim.push(SM(),SM(),SM());renderDig()}
+  else if(a==='limpar'){if(confirm('Limpar todas as linhas do pedido?')){DG.linhas=[];for(let k=0;k<12;k++)DG.linhas.push(LN());renderDig()}}
+  else if(a==='copiar')copiarDig(false,b);
+  else if(a==='copiar2')copiarDig(true,b);
+  else if(a==='aplicar'){
+    const v={};['pol','cam','pro','neg'].forEach(f=>{const el=$(`#pdig [data-fill="${f}"]`);v[f]=el?el.value.trim():''});
+    DG.linhas.forEach((l,i)=>{if(!ucod(l.c))return;['pol','cam','pro','neg'].forEach(f=>{if(v[f]!==''){l[f]=v[f];const el=$(`#pdig input[data-f="${f}"][data-i="${i}"]`);if(el)el.value=v[f]}})});
+    digSalvar();
+  }
+});
+$('#pdig').addEventListener('keydown',e=>{
+  const t=e.target;if(e.key!=='Enter'||t.dataset.f===undefined)return;
+  e.preventDefault();const i=+t.dataset.i;
+  if(t.dataset.f==='c'){const n=$(`#pdig input[data-f="qp"][data-i="${i}"]`);if(n){n.focus();n.select()}}
+  else{if(i===DG.linhas.length-1)addLinhas(1);
+    const n=$(`#pdig input[data-f="c"][data-i="${i+1}"]`);if(n)n.focus()}
+});
+$('#pdig').addEventListener('paste',e=>{
+  const t=e.target;if(t.dataset.f!=='c')return;
+  const txt=(e.clipboardData||window.clipboardData).getData('text')||'';
+  if(!/[\n\r\t]/.test(txt.trim()))return;
+  e.preventDefault();
+  const linhas=txt.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+  let i=+t.dataset.i;
+  linhas.forEach(ln=>{
+    const p=ln.split(/\t|;/).map(x=>x.trim());
+    while(i>=DG.linhas.length)addLinhas(1);
+    const l=DG.linhas[i];l.c=ucod(p[0]);
+    if(p.length>1&&nbr(p[1]))l.qp=p[1];
+    if(!l.pcm)l.pc='';
+    const ec=$(`#pdig input[data-f="c"][data-i="${i}"]`), eq=$(`#pdig input[data-f="qp"][data-i="${i}"]`);
+    if(ec)ec.value=l.c;if(eq)eq.value=l.qp;
+    i++;
+  });
+  if(i>=DG.linhas.length)addLinhas(3);
+  atualizarDig();
+});
+$('#dig').addEventListener('click',()=>abrirDig(!DG.aberta));
+
 /* ---- acesso: usuário + senha destravam o arquivo dados.enc (AES-256-GCM, chave derivada por PBKDF2) ---- */
 const te=new TextEncoder();
 const b64e=u8=>btoa(String.fromCharCode(...new Uint8Array(u8)));
