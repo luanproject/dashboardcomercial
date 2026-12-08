@@ -117,20 +117,24 @@ input[type=date]{font:14px system-ui,sans-serif;color:var(--ink);background:var(
 .leg .dash{width:16px;height:0;border-top:2px dashed var(--trend);border-radius:0}
 .leg .hatch{background:var(--y1);opacity:.3;border:1px dashed var(--y1)}
 #pdig{display:grid;gap:14px}
-.digtop{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:12px;align-items:end;margin-bottom:12px}
-.digtop label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.digtot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.dt{border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-width:92px;background:var(--bg)}
-.dt span{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.dt b{font-size:15px}
-.digt table{min-width:880px}
-.digt td{padding:3px 4px;vertical-align:middle}
-.digt input{width:100%;min-width:62px;border:1px solid transparent;background:transparent;color:var(--ink);font:13px/1 system-ui,sans-serif;height:32px;padding:0 6px;border-radius:6px}
+.digtot{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.dt{border:1px solid var(--line);border-radius:7px;padding:4px 9px;min-width:76px;background:var(--bg)}
+.dt span{display:block;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.dt b{font-size:13.5px}
+#pdig .card{padding:14px}
+#pdig h3{font-size:14px}
+.cols2dig{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;align-items:start}
+.digt table{min-width:780px;font-size:12px}
+.digt.sm table{min-width:430px}
+.digt.sm2 table{min-width:290px}
+.digt td{padding:1px 3px;vertical-align:middle}
+.digt th{padding-top:6px;padding-bottom:6px}
+.digt input{width:100%;min-width:56px;border:1px solid transparent;background:transparent;color:var(--ink);font:12px/1 system-ui,sans-serif;height:27px;padding:0 5px;border-radius:5px}
 .digt input:hover{border-color:var(--line)}
 .digt input:focus{border-color:var(--accent);background:var(--surface);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .digt input.n{text-align:right}
-.digt .ci{min-width:106px;font-variant-numeric:tabular-nums}
-.digt .dsc{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.digt .ci{min-width:98px;font-variant-numeric:tabular-nums}
+.digt .dsc{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .digt .falta{color:var(--bad)}
 .digt tr.off td{opacity:.42}
 .digt tr.none{display:none}
@@ -138,10 +142,11 @@ input[type=date]{font:14px system-ui,sans-serif;color:var(--ink);background:var(
 .digt .x{border:0;background:transparent;color:var(--muted);cursor:pointer;font:16px/1 system-ui,sans-serif;padding:4px 8px}
 .digt .x:hover{color:var(--bad)}
 .digbt{display:flex;gap:8px;flex-wrap:wrap}
-.digfill{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.digfill{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:9px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .digfill label{display:flex;flex-direction:column;gap:3px}
-.digfill input{width:94px;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:13px system-ui,sans-serif;padding:0 6px;text-align:right}
-@media(max-width:700px){.digtop{grid-template-columns:1fr}.digtot{justify-content:flex-start}.digt .dsc{max-width:200px}}
+.digfill input{width:72px;height:29px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:13px system-ui,sans-serif;padding:0 6px;text-align:right}
+@media(max-width:980px){.cols2dig{grid-template-columns:1fr}}
+@media(max-width:700px){.digt .dsc{max-width:200px}}
 .empbar{margin-bottom:12px}.marcasel{display:flex;flex-direction:column;gap:5px}.marcasel .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}.marcasel .empbar{margin:0}.empbar .seg button{display:inline-flex;align-items:center;gap:6px}.empbar .sq{width:10px;height:10px;border-radius:2px;display:inline-block;margin:0}.empbar button[aria-pressed=true] .sq{box-shadow:0 0 0 2px #fff}
 .sec2{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
 .mh2{font-size:12.5px;color:var(--ink2);margin:-2px 0 6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -1354,7 +1359,7 @@ function pedirArquivo(msg){
    gerado por ferramentas/digitacao.html com o mesmo usuário e senha.
    ===================================================================== */
 const DG={aberta:false,base:null,estado:'',cli:'',linhas:[],sim:[]};
-const LN=()=>({c:'',qc:'',qp:'',pt:'',pc:'',pcm:false,pol:'',cam:'',pro:'',neg:''});
+const LN=()=>({c:'',qc:'',qp:'',pt:'',pc:'',pcm:false,prom:false,pol:'',cam:'',pro:'',neg:''});
 const SM=()=>({t:'',p:'',d:''});
 function nbr(v){
   let s=String(v==null?'':v).trim();if(!s)return 0;
@@ -1364,6 +1369,7 @@ function nbr(v){
 }
 const n2=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const n3=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3});
+const pct3=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3});
 const ucod=v=>String(v==null?'':v).trim().toUpperCase();
 const itemDe=c=>{const b=DG.base;if(!b||!c)return null;return b.itens.get(c)||b.itens.get(c.replace(/^0+/,''))||null};
 const precoDe=c=>{const b=DG.base;if(!b||!DG.cli||!c)return 0;return b.precos.get(DG.cli+'|'+c)||b.precos.get(DG.cli+'|'+c.replace(/^0+/,''))||0};
@@ -1373,7 +1379,7 @@ function digSalvar(){
 function digCarregarLocal(){
   try{const j=JSON.parse(localStorage.getItem('dsh_dig')||'null');
     if(j&&Array.isArray(j.linhas)){DG.cli=j.cli||'';DG.linhas=j.linhas.map(l=>Object.assign(LN(),l));DG.sim=(j.sim||[]).map(s=>Object.assign(SM(),s))}}catch(_){}
-  while(DG.linhas.length<12)DG.linhas.push(LN());
+  while(DG.linhas.length<8)DG.linhas.push(LN());
   while(DG.sim.length<6)DG.sim.push(SM());
 }
 async function carregarBaseDig(){
@@ -1430,30 +1436,26 @@ function avisoBase(){
   return t?`<div class="notice"><span>${t}</span></div>`:'';
 }
 function renderDig(){
-  const cls=digClientes(), temP=c=>DG.base&&DG.base.clientes.includes(c);
   let h=avisoBase();
   h+=`<div class="card"><div class="ch"><h3>Pedido</h3>
     <div class="digbt">
       <button class="more" data-dig="add">+ 5 linhas</button>
       <button class="more" data-dig="limpar">Limpar pedido</button>
     </div></div>
-    <div class="digtop">
-      <label class="full">Cliente<select id="dig-cli"><option value="">Sem cliente (preço à mão)</option>${cls.map(([c,n])=>`<option value="${esc(c)}" ${DG.cli===c?'selected':''}>${esc(c)}${n?' — '+esc(n):''}${temP(c)?' · com preços':''}</option>`).join('')}</select></label>
-      <div class="digtot" id="digtot"></div>
-    </div>
+    <div class="digtot" id="digtot"></div>
     <div class="tw digt"><table><thead><tr><th>Código</th><th>Descrição</th><th class="r">Peso item</th><th class="r">Peso total</th><th class="r">Qtd cliente</th><th class="r">Qtd pedido</th><th class="r">Preço tabela</th><th class="r">Preço cliente</th><th class="r">Desc %</th><th></th></tr></thead><tbody id="digb">${DG.linhas.map(linhaHtml).join('')}</tbody></table></div>
-    <p class="note" style="margin-top:8px">Digite o código ou parte do nome do produto: a descrição, o peso bruto e o preço do cliente são preenchidos sozinhos. Dá para colar uma coluna inteira de códigos (ou códigos e quantidades) direto no campo de código. <b>Enter</b> pula para a quantidade.</p>
+    <p class="note" style="margin-top:8px">Digite o código ou parte do nome do produto: a descrição e o peso bruto vêm sozinhos. Dá para colar uma coluna inteira de códigos (ou códigos e quantidades) direto no campo de código. <b>Enter</b> pula para a quantidade. O <b>Desc %</b> sai dos preços e já entra em DESC PROMO no bloco de copiar.</p>
     <datalist id="digdl"></datalist></div>`;
-  h+=`<div class="card"><div class="ch"><h3>Digitação rápida — só copiar e colar</h3>
+  h+=`<div class="cols2dig"><div class="card"><div class="ch"><h3>Digitação rápida — só copiar e colar</h3>
     <div class="digbt"><button class="more" data-dig="copiar">Copiar tudo</button><button class="more" data-dig="copiar2">Copiar só código e quantidade</button></div></div>
     <div class="digfill">Aplicar a todas as linhas:${['pol','cam','pro','neg'].map((f,k)=>`<label>${CAB_COPIA[k+2]}<input class="n" data-fill="${f}" inputmode="decimal" placeholder="0"></label>`).join('')}<button class="more" data-dig="aplicar">Aplicar</button></div>
-    <div class="tw digt"><table><thead><tr>${CAB_COPIA.map((c,k)=>`<th${k?' class="r"':''}>${c}</th>`).join('')}</tr></thead><tbody id="digc">${DG.linhas.map(copiaHtml).join('')}</tbody></table></div>
-    <p class="note" style="margin-top:8px">Só entram as linhas com código e quantidade. O botão copia já no formato das colunas do sistema; é só colar.</p></div>`;
+    <div class="tw digt sm"><table><thead><tr>${CAB_COPIA.map((c,k)=>`<th${k?' class="r"':''}>${c}</th>`).join('')}</tr></thead><tbody id="digc">${DG.linhas.map(copiaHtml).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Só entram as linhas com código e quantidade. DESC PROMO vem do Desc % do pedido; se você digitar outro valor, o seu vale.</p></div>`;
   h+=`<div class="card"><div class="ch"><h3>Simulador de desconto</h3><div class="digbt"><button class="more" data-dig="addsim">+ 3 linhas</button></div></div>
-    <div class="tw digt"><table><thead><tr><th class="r">Preço tabela</th><th class="r">Preço cliente</th><th class="r">Desc %</th><th></th></tr></thead><tbody id="digs">${DG.sim.map((s,i)=>`<tr><td><input class="n" data-s="t" data-i="${i}" value="${esc(s.t)}" inputmode="decimal"></td><td><input class="n" data-s="p" data-i="${i}" value="${esc(s.p)}" inputmode="decimal"></td><td><input class="n" data-s="d" data-i="${i}" value="${esc(s.d)}" inputmode="decimal"></td><td class="r"><button class="x" data-dels="${i}" title="Limpar linha" aria-label="Limpar linha">×</button></td></tr>`).join('')}</tbody></table></div>
-    <p class="note" style="margin-top:8px">Preencha dois campos que o terceiro sai sozinho: preço tabela e preço cliente dão o desconto; preço tabela e desconto dão o preço do cliente.</p></div>`;
+    <div class="tw digt sm2"><table><thead><tr><th class="r">Preço tabela</th><th class="r">Preço cliente</th><th class="r">Desc %</th><th></th></tr></thead><tbody id="digs">${DG.sim.map((s,i)=>`<tr><td><input class="n" data-s="t" data-i="${i}" value="${esc(s.t)}" inputmode="decimal"></td><td><input class="n" data-s="p" data-i="${i}" value="${esc(s.p)}" inputmode="decimal"></td><td><input class="n" data-s="d" data-i="${i}" value="${esc(s.d)}" inputmode="decimal"></td><td class="r"><button class="x" data-dels="${i}" title="Limpar linha" aria-label="Limpar linha">×</button></td></tr>`).join('')}</tbody></table></div>
+    <p class="note" style="margin-top:8px">Preencha dois campos que o terceiro sai sozinho: preço tabela e preço cliente dão o desconto; preço tabela e desconto dão o preço do cliente.</p></div></div>`;
   const b=DG.base;
-  h+=`<p class="foot">${b?`Base de itens: ${b.itens.size.toLocaleString('pt-BR')} produtos e ${b.precos.size.toLocaleString('pt-BR')} preços${b.gerado?`, gerada em ${b.gerado.split('-').reverse().join('/')}`:''}. O pedido fica salvo neste aparelho.`:'O pedido fica salvo neste aparelho.'}</p>`;
+  h+=`<p class="foot">${b?`Base de itens: ${b.itens.size.toLocaleString('pt-BR')} produtos${b.gerado?`, gerada em ${b.gerado.split('-').reverse().join('/')}`:''}. `:''}O pedido fica salvo neste aparelho.</p>`;
   $('#pdig').innerHTML=h;
   atualizarDig();
 }
@@ -1467,11 +1469,13 @@ function atualizarLinha(i){
   p.textContent=it&&it.pb?n3(it.pb):'';
   const qp=nbr(l.qp);
   tot.textContent=it&&it.pb&&qp?n3(it.pb*qp):'';
-  if(!l.pcm){const pr=precoDe(c);const inp=$(`#pdig input[data-f="pc"][data-i="${i}"]`);
+  if(DG.cli&&!l.pcm){const pr=precoDe(c);const inp=$(`#pdig input[data-f="pc"][data-i="${i}"]`);
     const v=pr?n2(pr):'';if(inp&&inp.value!==v&&document.activeElement!==inp){inp.value=v;l.pc=v}}
-  const pt=nbr(l.pt), pc=nbr(l.pc);
-  ds.textContent=pt>0&&pc>0?n2((pt-pc)/pt*100)+'%':'';
-  ds.className='r'+(pt>0&&pc>0&&(pt-pc)/pt*100<0?' falta':'');
+  const pt=nbr(l.pt), pc=nbr(l.pc), dp=pt>0&&pc>0?(pt-pc)/pt*100:null;
+  ds.textContent=dp!=null?pct3(dp)+'%':'';
+  ds.className='r'+(dp!=null&&dp<0?' falta':'');
+  {const ep=$(`#pdig input[data-f="pro"][data-i="${i}"]`);
+   if(ep&&!l.prom){const v=dp!=null?pct3(dp):'';if(ep.value!==v&&document.activeElement!==ep){ep.value=v;l.pro=v}}}
   const cc=$(`#pdig [data-cc="${i}"]`), cq=$(`#pdig [data-cq="${i}"]`), tr=$(`#pdig [data-ci="${i}"]`);
   if(cc){cc.textContent=c;cq.textContent=qp?String(l.qp).trim():'';tr.className=c?(qp?'':'off'):'none'}
 }
@@ -1490,7 +1494,7 @@ function atualizarDig(){
   const d=base>0&&comD>0?(base-comD)/base*100:null;
   const box=(l,v)=>`<div class="dt"><span>${l}</span><b>${v}</b></div>`;
   const el=$('#digtot');
-  if(el)el.innerHTML=box('Itens',String(itens))+box('Qtd total',qtd?n2(qtd).replace(',00',''):'0')+box('Peso total',peso?n3(peso)+' kg':'—')+box('Valor total',valor?BRL2.format(valor):'—')+(d!=null?box('Desc. médio',n2(d)+'%'):'');
+  if(el)el.innerHTML=box('Itens',String(itens))+box('Qtd total',qtd?n2(qtd).replace(',00',''):'0')+box('Peso total',peso?n3(peso)+' kg':'—')+(d!=null?box('Desc. médio',pct3(d)+'%'):'');
   digSalvar();
 }
 function sugestoes(txt){
@@ -1537,7 +1541,7 @@ function simCalc(i,campo){
   const t=nbr(s.t), p=nbr(s.p), d=nbr(s.d);
   const set=(f,v)=>{s[f]=v;const el=$(`#pdig input[data-s="${f}"][data-i="${i}"]`);if(el&&document.activeElement!==el)el.value=v};
   if(campo==='d'){if(t>0&&String(s.d).trim()!=='')set('p',n2(t*(1-d/100)))}
-  else if(t>0&&p>0)set('d',n2((t-p)/t*100));
+  else if(t>0&&p>0)set('d',pct3((t-p)/t*100));
   else if(campo==='t'&&t>0&&String(s.d).trim()!==''&&!p)set('p',n2(t*(1-d/100)));
   digSalvar();
 }
@@ -1559,10 +1563,10 @@ function abrirDig(v){
 }
 $('#pdig').addEventListener('input',e=>{
   const t=e.target, i=+t.dataset.i;
-  if(t.id==='dig-cli'){DG.cli=t.value;DG.linhas.forEach(l=>{if(!l.pcm){l.pc='';}});atualizarDig();return}
   if(t.dataset.f!==undefined&&!isNaN(i)){
     const f=t.dataset.f, l=DG.linhas[i];if(!l)return;
     if(f==='pc')l.pcm=t.value.trim()!=='';
+    if(f==='pro')l.prom=t.value.trim()!=='';
     l[f]=t.value;
     if(f==='c'){sugestoes(t.value);
       if(i===DG.linhas.length-1&&t.value.trim())addLinhas(1);
@@ -1578,12 +1582,12 @@ $('#pdig').addEventListener('click',e=>{
   const a=b.dataset.dig;
   if(a==='add')addLinhas(5);
   else if(a==='addsim'){DG.sim.push(SM(),SM(),SM());renderDig()}
-  else if(a==='limpar'){if(confirm('Limpar todas as linhas do pedido?')){DG.linhas=[];for(let k=0;k<12;k++)DG.linhas.push(LN());renderDig()}}
+  else if(a==='limpar'){if(confirm('Limpar todas as linhas do pedido?')){DG.linhas=[];for(let k=0;k<8;k++)DG.linhas.push(LN());renderDig()}}
   else if(a==='copiar')copiarDig(false,b);
   else if(a==='copiar2')copiarDig(true,b);
   else if(a==='aplicar'){
     const v={};['pol','cam','pro','neg'].forEach(f=>{const el=$(`#pdig [data-fill="${f}"]`);v[f]=el?el.value.trim():''});
-    DG.linhas.forEach((l,i)=>{if(!ucod(l.c))return;['pol','cam','pro','neg'].forEach(f=>{if(v[f]!==''){l[f]=v[f];const el=$(`#pdig input[data-f="${f}"][data-i="${i}"]`);if(el)el.value=v[f]}})});
+    DG.linhas.forEach((l,i)=>{if(!ucod(l.c))return;['pol','cam','pro','neg'].forEach(f=>{if(v[f]!==''){l[f]=v[f];if(f==='pro')l.prom=true;const el=$(`#pdig input[data-f="${f}"][data-i="${i}"]`);if(el)el.value=v[f]}})});
     digSalvar();
   }
 });
