@@ -21,15 +21,15 @@
   --good:#4bce97; --good-soft:#1c3329; --bad:#f87168; --bad-soft:#42221f; --warn:#f5cd47; --warn-soft:#3d3000; color-scheme:dark}
 *{box-sizing:border-box}
 /* cor de destaque segue a marca selecionada (Ambas = laranja) */
-:root{--acc:#f36f10;--acc2:#f36f10;--acc-s:#fdeee0;--br-hidracor:#1868db;--br-iquine:#d92d20;--br-hipercor:#0a8f3c;--br-outra:#7a869a}
+:root{--trend:#7b61ff;--acc:#f36f10;--acc2:#f36f10;--acc-s:#fdeee0;--br-hidracor:#1868db;--br-iquine:#d92d20;--br-hipercor:#0a8f3c;--br-outra:#7a869a}
 :root[data-marca="hidracor"]{--acc:#1868db;--acc2:#1868db;--acc-s:#e9f2fe}
 :root[data-marca="iquine"]{--acc:#d92d20;--acc2:#d92d20;--acc-s:#fdecea}
 :root[data-marca="hipercor"]{--acc:#0a8f3c;--acc2:#0a8f3c;--acc-s:#e3f6ea}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--acc:#f2780c;--acc2:#ff8a3d;--acc-s:#3a2412;--br-hidracor:#4b97ee;--br-iquine:#f0554a;--br-hipercor:#2fbf64;--br-outra:#9aa7bb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--trend:#b79be3;--acc:#f2780c;--acc2:#ff8a3d;--acc-s:#3a2412;--br-hidracor:#4b97ee;--br-iquine:#f0554a;--br-hipercor:#2fbf64;--br-outra:#9aa7bb}
 :root:not([data-theme="light"])[data-marca="hidracor"]{--acc:#1d7afc;--acc2:#579dff;--acc-s:#1c2b41}
 :root:not([data-theme="light"])[data-marca="iquine"]{--acc:#e5392d;--acc2:#f87168;--acc-s:#42221f}
 :root:not([data-theme="light"])[data-marca="hipercor"]{--acc:#14a34a;--acc2:#3ddc84;--acc-s:#16341f}}
-:root[data-theme="dark"]{--acc:#f2780c;--acc2:#ff8a3d;--acc-s:#3a2412;--br-hidracor:#4b97ee;--br-iquine:#f0554a;--br-hipercor:#2fbf64;--br-outra:#9aa7bb}
+:root[data-theme="dark"]{--trend:#b79be3;--acc:#f2780c;--acc2:#ff8a3d;--acc-s:#3a2412;--br-hidracor:#4b97ee;--br-iquine:#f0554a;--br-hipercor:#2fbf64;--br-outra:#9aa7bb}
 :root[data-theme="dark"][data-marca="hidracor"]{--acc:#1d7afc;--acc2:#579dff;--acc-s:#1c2b41}
 :root[data-theme="dark"][data-marca="iquine"]{--acc:#e5392d;--acc2:#f87168;--acc-s:#42221f}
 :root[data-theme="dark"][data-marca="hipercor"]{--acc:#14a34a;--acc2:#3ddc84;--acc-s:#16341f}
@@ -112,6 +112,10 @@ input[type=date]{font:14px system-ui,sans-serif;color:var(--ink);background:var(
 .notice button{height:30px}
 .notice:empty{display:none}
 .tms{display:none}
+.chart .trend{fill:none;stroke:var(--trend);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}
+.chart .projb{stroke:var(--y1);stroke-width:1.5;stroke-dasharray:4 3}
+.leg .dash{width:16px;height:0;border-top:2px dashed var(--trend);border-radius:0}
+.leg .hatch{background:var(--y1);opacity:.3;border:1px dashed var(--y1)}
 .empbar{margin-bottom:12px}.marcasel{display:flex;flex-direction:column;gap:5px}.marcasel .lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}.marcasel .empbar{margin:0}.empbar .seg button{display:inline-flex;align-items:center;gap:6px}.empbar .sq{width:10px;height:10px;border-radius:2px;display:inline-block;margin:0}.empbar button[aria-pressed=true] .sq{box-shadow:0 0 0 2px #fff}
 .sec2{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
 .mh2{font-size:12.5px;color:var(--ink2);margin:-2px 0 6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -407,7 +411,7 @@ function barPath(x,y,w,h,r){r=Math.min(r,w/2,h);return `M${x},${y+h}V${y+r}Q${x}
 function drawChart(el,cfg){
   const both=cfg.a!=null, st=cfg.hl&&cfg.ms.length>1?chartStats(cfg):null;
   const W=Math.max(el.clientWidth||320,260),H=cfg.h||230,pl=46,pr=6,pt=st?(both?28:18):8,pb=24,n=cfg.ms.length;
-  const mx=niceMax(Math.max(1e-9,...(both?cfg.a:[0]),...cfg.b)), ih=H-pt-pb, step=(W-pl-pr)/n;
+  const mx=niceMax(Math.max(1e-9,...(both?cfg.a:[0]),...cfg.b,cfg.proj?cfg.proj.v:0)), ih=H-pt-pb, step=(W-pl-pr)/n;
   const bw=cfg.lab?Math.max(2,Math.min(18,(step-3)/(both?2:1))):Math.max(4,Math.min(both?18:30,(step-8)/(both?2:1))), fmt=cfg.fmt, every=cfg.lab?Math.max(1,Math.ceil(26/step)):1;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.label)}">`;
   for(let i=0;i<=4;i++){const y=pt+ih-ih*i/4;s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${fmt(mx*i/4,true)}</text>`}
@@ -426,9 +430,13 @@ function drawChart(el,cfg){
       s+=`<path d="${barPath(cx-bw/2,pt+ih-hb,bw,hb,4)}" fill="var(--y1)"${so(bestB)}/>`;
       if(bestB)s+=`<text class="star" text-anchor="middle" x="${cx}" y="${pt+ih-hb-4}">★</text>`;
     }
+    if(cfg.proj&&cfg.proj.i===i){const hp=ih*Math.min(cfg.proj.v,mx)/mx, x=both?cx+1:cx-bw/2;
+      if(hp>hb+1)s+=`<rect class="projb" x="${x}" y="${pt+ih-hp}" width="${bw}" height="${hp-hb}" rx="3" fill="var(--y1)" fill-opacity=".28"/>`;}
     if(i%every===0)s+=`<text x="${cx}" y="${H-7}" text-anchor="middle">${cfg.lab?cfg.lab(i):MESC[m]}</text>`;
     s+=`<rect x="${pl+step*i}" y="${pt}" width="${step}" height="${ih+pb}" fill="transparent" data-i="${i}" class="hit"/>`;
   });
+  if(cfg.trend&&n>1){const yv=i=>pt+ih-ih*Math.max(0,Math.min(mx,cfg.trend.m*i+cfg.trend.c))/mx;
+    s+=`<path class="trend" d="M${pl+step/2},${yv(0)}L${pl+step*(n-1)+step/2},${yv(n-1)}"/>`;}
   s+='</svg>';
   el.innerHTML=s;
   const tt=$('#tt');
@@ -436,6 +444,7 @@ function drawChart(el,cfg){
     let h=`<b>${cfg.tip?cfg.tip(i):MESC[cfg.ms[i]]}</b><br>`;
     if(both){const p=pct(cfg.a[i],cfg.b[i]);h+=`${META.y0}: ${fmt(cfg.a[i])}<br>${META.y1}: ${fmt(cfg.b[i])}<br>${p==null?'—':fV(p)+' vs '+META.y0}`}
     else h+=`${META.y1}: ${fmt(cfg.b[i])}`+(cfg.extra?'<br>'+cfg.extra(i):'');
+    if(cfg.proj&&cfg.proj.i===i)h+=`<br><b>Projeção do mês: ${fmt(cfg.proj.v)}</b>`;
     tt.innerHTML=h;tt.style.display='block';
     const w=tt.offsetWidth,x=Math.min(Math.max(8,e.clientX+12),innerWidth-w-8),y=Math.max(8,e.clientY-tt.offsetHeight-12);
     tt.style.left=x+'px';tt.style.top=y+'px';
@@ -456,15 +465,25 @@ function chartStats(cfg){
 function chips(cfg){
   const st=chartStats(cfg),f=v=>cfg.fmt(v),both=cfg.a!=null,m=i=>MESC[cfg.ms[i]];
   let h='<div class="chips">';
+  if(cfg.ms.length>1){
   if(both)h+=`<span class="chip"><b>★ Melhor mês ${META.y0}</b> ${m(st.bestA)} · ${f(cfg.a[st.bestA])}</span>`;
   h+=`<span class="chip"><b>★ Melhor mês ${META.y1}</b> ${m(st.bestB)} · ${f(cfg.b[st.bestB])}</span>`;
   if(both&&st.up>=0&&st.pu>0)h+=`<span class="chip up">Maior alta: ${m(st.up)} ${fV(st.pu)}</span>`;
-  if(both&&st.dn>=0&&st.pd<0)h+=`<span class="chip dn">Maior queda: ${m(st.dn)} ${fV(st.pd)}</span>`;
+  if(both&&st.dn>=0&&st.pd<0)h+=`<span class="chip dn">Maior queda: ${m(st.dn)} ${fV(st.pd)}</span>`;}
+  if(cfg.proj)h+=`<span class="chip"><b>Projeção ${MESC[cfg.ms[cfg.proj.i]]}</b> ${f(cfg.proj.v)}</span>`;
+  if(cfg.trend)h+=`<span class="chip ${cfg.trend.m>=0?'up':'dn'}">Tendência: ${cfg.trend.m>=0?'+':'−'}${f(Math.abs(cfg.trend.m))} por mês</span>`;
   return h+'</div>';
+}
+function notaProj(cfg){
+  if(!cfg.proj&&!cfg.trend)return '';
+  const t=[];
+  if(cfg.proj)t.push(`<b>Projeção de ${MESC[cfg.proj.i>=0?cfg.ms[cfg.proj.i]:0]}</b>: estimativa do mês fechado, a partir do faturamento até ${p2(META.cutD)}/${p2(META.cutM+1)}`+(cfg.proj.py?` e do ritmo de ${MESC[META.cutM]}/${META.y0}, que até o dia ${META.cutD} tinha ${fP(cfg.proj.pyPct)} do mês.`:`, projetado pelos ${cfg.proj.dMax} dias do mês.`));
+  if(cfg.trend)t.push('<b>Tendência</b>: reta média dos meses já fechados; mostra a direção, não é meta.');
+  return `<p class="note">${t.join(' ')}</p>`;
 }
 function chartBox(id,cfg,legend){
   CHARTS[id]=cfg;
-  return `${legend?`<div class="leg"><span><i style="background:var(--y0)"></i>${META.y0}</span><span><i style="background:var(--y1)"></i>${META.y1}</span></div>`:''}${cfg.hl&&cfg.ms.length>1?chips(cfg):''}<div class="chart" data-chart="${id}"></div>`;
+  return `${legend?`<div class="leg"><span><i style="background:var(--y0)"></i>${META.y0}</span><span><i style="background:var(--y1)"></i>${META.y1}</span>${cfg.proj?`<span><i class="hatch"></i>Projeção do mês</span>`:''}${cfg.trend?`<span><i class="dash"></i>Tendência</span>`:''}</div>`:''}${cfg.hl&&(cfg.ms.length>1||cfg.proj)?chips(cfg):''}<div class="chart" data-chart="${id}"></div>`;
 }
 const p2=n=>String(n).padStart(2,'0');
 const isoD=(y,m,d)=>`${y}-${p2(m+1)}-${p2(d)}`;
@@ -478,6 +497,36 @@ function noPeriodo(r){
   if(r.mes<S.m0||r.mes>S.m1)return false;
   if(cutAtivo()&&r.mes===META.cutM&&r.dm>META.cut)return false;
   return true;
+}
+/* projeção do mês incompleto: usa o ritmo do mesmo mês do ano anterior; sem ele, dias corridos */
+function projBase(){
+  if(!META.temData||!META.parcial||emDia())return null;
+  const m=META.cutM,dMax=new Date(Date.UTC(META.y1,m+1,0)).getUTCDate();
+  if(META.cutD<3||META.cutD>=dMax)return null;
+  let aT=0,aA=0,qT=0,qA=0;
+  (C.mesCut||[]).forEach(r=>{aT+=r.a;qT+=r.qa;if(r.dm>=0&&r.dm<=META.cut){aA+=r.a;qA+=r.qa}});
+  const ok=v=>v>=1.02&&v<=8, fd=dMax/META.cutD;
+  const fv=aT>0&&aA>0&&ok(aT/aA)?aT/aA:fd, fq=qT>0&&qA>0&&ok(qT/qA)?qT/qA:fd;
+  return {m,dMax,fv,fq,fd,py:aT>0&&aA>0&&ok(aT/aA),pyPct:aT>0?aA/aT:0};
+}
+function addProj(cfg,key){
+  const p=projBase();if(!p)return cfg;
+  const i=cfg.ms.indexOf(p.m);if(i<0)return cfg;
+  const f=key==='q'?p.fq:p.fv, v=cfg.b[i]*f;
+  if(!(cfg.b[i]>0)||!(v>cfg.b[i]))return cfg;
+  cfg.proj={i,v,dMax:p.dMax,py:p.py,pyPct:p.pyPct};
+  const skip=new Set();cfg.ms.forEach((m,k)=>{if(m>=META.cutM)skip.add(k)});
+  cfg.trend=trendFit(cfg,skip);
+  return cfg;
+}
+function trendFit(cfg,skip){
+  const xs=[],ys=[];cfg.b.forEach((v,i)=>{if(!skip.has(i)){xs.push(i);ys.push(v)}});
+  const n=xs.length;if(n<3)return null;
+  const sx=xs.reduce((a,b)=>a+b,0),sy=ys.reduce((a,b)=>a+b,0);
+  let sxy=0,sxx=0;xs.forEach((x,k)=>{sxy+=x*ys[k];sxx+=x*x});
+  const den=n*sxx-sx*sx;if(!den)return null;
+  const m=(n*sxy-sx*sy)/den;
+  return {m,c:(sy-m*sx)/n};
 }
 function monthSeries(rows){
   const R=rng(),ms=[];for(let m=R.m0;m<=R.m1;m++)if(META.months.includes(m))ms.push(m);
@@ -656,9 +705,10 @@ function vResumo(){
   else if(mt==='p')cfg={ms,a:ser.map(o=>o.qa>0?o.a/o.qa:0),b:ser.map(o=>o.qb>0?o.b/o.qb:0),fmt:(v,ax)=>ax?v.toFixed(2).replace('.',','):BRL2.format(v),label:'Preço médio por mês'};
   else cfg={ms,a:null,b:ser.map(o=>o.b>0?o.mc/o.b:0),fmt:v=>fP(v),label:'MC % por mês',extra:i=>`MC: ${fC(ser[i].mc)} sobre receita de ${fC(ser[i].b)}`};
   cfg.hl=true;
+  if(mt==='b'||mt==='q')addProj(cfg,mt);
   h+=`<div class="card"><div class="ch"><h3>${mt==='b'?'Receita líquida por mês':mt==='q'?'Litros por mês':mt==='p'?'Preço médio por mês (R$/L)':'MC % (margem de contribuição) por mês'}</h3>`;
   if(opts.length>1)h+=`<div class="seg">${opts.map(o=>`<button data-metric="${o[0]}" aria-pressed="${mt===o[0]}">${o[1]}</button>`).join('')}</div>`;
-  h+=`</div>${chartBox('main',cfg,mt!=='m')}${mt==='m'?`<p class="note">MC % = margem de contribuição ÷ receita líquida do mês. Existe apenas para ${META.y1}.</p>`:''}</div>`;
+  h+=`</div>${chartBox('main',cfg,mt!=='m')}${mt==='m'?`<p class="note">MC % = margem de contribuição ÷ receita líquida do mês. Existe apenas para ${META.y1}.</p>`:notaProj(cfg)}</div>`;
   h+=cardDia();
   h+=blocosResumo();
   const ordered=cl.sort((x,y)=>y.b-x.b), tb=C.totAll.b;
@@ -998,8 +1048,8 @@ function vcResumo(){
   h+=kpi('Famílias ativas',String(ativos(fam)),`${y0}: ${ativos0(fam)}`);
   h+=kpi('Itens ativos',String(ativos(it)),`${y0}: ${ativos0(it)}`);
   h+='</div>';
-  const cfg={ms,a:ser.map(o=>o.a),b:ser.map(o=>o.b),fmt:(v,ax)=>ax?fC(v).replace('R$ ',''):fC(v),label:'Mercadoria por mês',hl:true};
-  h+=`<div class="card"><h3>Mercadoria por mês</h3>${chartBox('main',cfg,true)}</div>`;
+  const cfg=addProj({ms,a:ser.map(o=>o.a),b:ser.map(o=>o.b),fmt:(v,ax)=>ax?fC(v).replace('R$ ',''):fC(v),label:'Mercadoria por mês',hl:true},'b');
+  h+=`<div class="card"><h3>Mercadoria por mês</h3>${chartBox('main',cfg,true)}${notaProj(cfg)}</div>`;
   h+=cardDia();
   /* ---- destaques e oportunidades ---- */
   const D=[],O=[],plano=[];
@@ -1097,9 +1147,11 @@ const tabsAt=()=>cliMode()?TABSC.filter(t=>t[0]!=='cfil'||nFil()>1):TABS;
 function drawTabs(){$('#tabs').innerHTML=tabsAt().map(t=>`<button class="tab" role="tab" data-tab="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join('')}
 const k0=()=>S.cli.slice(2);
 function draw(){
-  const rowsAll=(cliMode()?DATA.rowsM:DATA.rows).filter(r=>(!S.emp||r.emp===S.emp)&&(!S.pl||r.pl===S.pl)&&(!S.uf||r.uf===S.uf)&&noPeriodo(r));
-  const k=S.cli.slice(2), mzc=cliMode()?matrizSel():'', rows=!S.cli?rowsAll:rowsAll.filter(r=>S.cli[0]==='m'?r.cli===k:(r.cod===k&&(!mzc||r.cli===mzc)));
-  C={rows,rowsAll,tot:sum(rows),totAll:sum(rowsAll),codSel:S.cli[0]==='c'?k:''};
+  const base=(cliMode()?DATA.rowsM:DATA.rows).filter(r=>(!S.emp||r.emp===S.emp)&&(!S.pl||r.pl===S.pl)&&(!S.uf||r.uf===S.uf));
+  const rowsAll=base.filter(noPeriodo);
+  const k=S.cli.slice(2), mzc=cliMode()?matrizSel():'', fcli=r=>!S.cli||(S.cli[0]==='m'?r.cli===k:(r.cod===k&&(!mzc||r.cli===mzc)));
+  const rows=!S.cli?rowsAll:rowsAll.filter(fcli);
+  C={rows,rowsAll,tot:sum(rows),totAll:sum(rowsAll),codSel:S.cli[0]==='c'?k:'',mesCut:META.temData&&META.parcial?base.filter(r=>r.mes===META.cutM&&fcli(r)):[]};
   drawFilters();drawTabs();TABLES={};CHARTS={};
   const lbl=S.m0===S.m1?MESC[S.m0]:`${MESC[S.m0]}–${MESC[S.m1]}`.toLowerCase();
   $('#ttl').textContent=cliMode()?'Desempenho de '+matrizSel():'Dashboard de Vendas';document.body.classList.toggle('cli',cliMode());{const k=S.emp?String(S.emp).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim():'';if(k)document.documentElement.dataset.marca=k;else delete document.documentElement.dataset.marca}
