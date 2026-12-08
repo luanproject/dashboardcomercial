@@ -1458,6 +1458,8 @@ function renderDig(){
   h+=`<p class="foot">${b?`Base de itens: ${b.itens.size.toLocaleString('pt-BR')} produtos${b.gerado?`, gerada em ${b.gerado.split('-').reverse().join('/')}`:''}. `:''}O pedido fica salvo neste aparelho.</p>`;
   $('#pdig').innerHTML=h;
   atualizarDig();
+  /* refaz as contas salvas de antes (ex.: desconto que ficou com 2 casas) */
+  DG.sim.forEach((x,i)=>{if(nbr(x.t)>0&&nbr(x.p)>0)simCalc(i,'p')});
 }
 function atualizarLinha(i){
   const l=DG.linhas[i];if(!l)return;
@@ -1598,21 +1600,29 @@ $('#pdig').addEventListener('keydown',e=>{
   else{if(i===DG.linhas.length-1)addLinhas(1);
     const n=$(`#pdig input[data-f="c"][data-i="${i+1}"]`);if(n)n.focus()}
 });
+const ORD1=['c','qc','qp','pt','pc'], ORD2=['pol','cam','pro','neg'];
+/* colar uma ou mais colunas da planilha em qualquer campo: preenche as linhas para baixo */
 $('#pdig').addEventListener('paste',e=>{
-  const t=e.target;if(t.dataset.f!=='c')return;
+  const t=e.target, f=t.dataset.f;
+  if(f===undefined)return;
   const txt=(e.clipboardData||window.clipboardData).getData('text')||'';
   if(!/[\n\r\t]/.test(txt.trim()))return;
   e.preventDefault();
-  const linhas=txt.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const ls=txt.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(x=>x!=='');
+  const ord=ORD1.includes(f)?ORD1:ORD2, c0=ord.indexOf(f);
+  if(c0<0)return;
   let i=+t.dataset.i;
-  linhas.forEach(ln=>{
+  ls.forEach(ln=>{
     const p=ln.split(/\t|;/).map(x=>x.trim());
     while(i>=DG.linhas.length)addLinhas(1);
-    const l=DG.linhas[i];l.c=ucod(p[0]);
-    if(p.length>1&&nbr(p[1]))l.qp=p[1];
-    if(!l.pcm)l.pc='';
-    const ec=$(`#pdig input[data-f="c"][data-i="${i}"]`), eq=$(`#pdig input[data-f="qp"][data-i="${i}"]`);
-    if(ec)ec.value=l.c;if(eq)eq.value=l.qp;
+    const l=DG.linhas[i];
+    p.forEach((v,k)=>{
+      const campo=ord[c0+k];if(!campo)return;
+      l[campo]=campo==='c'?ucod(v):v;
+      if(campo==='pc')l.pcm=v!=='';
+      if(campo==='pro')l.prom=v!=='';
+      const el=$(`#pdig input[data-f="${campo}"][data-i="${i}"]`);if(el)el.value=l[campo];
+    });
     i++;
   });
   if(i>=DG.linhas.length)addLinhas(3);
