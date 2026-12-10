@@ -136,6 +136,7 @@ input[type=date]{font:14px system-ui,sans-serif;color:var(--ink);background:var(
 .digt .ci{min-width:98px;font-variant-numeric:tabular-nums}
 .digt .dsc{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .digt .falta{color:var(--bad)}
+.mcneg{color:var(--bad)}
 .digt tr.off td{opacity:.42}
 .digt tr.none{display:none}
 #digc:empty+p,.digvazio{color:var(--muted)}
@@ -434,7 +435,7 @@ function group(rows,kf){const m=new Map();for(const r of rows){const k=kf(r);let
 const ents=(m,extra)=>[...m].map(([k,o])=>Object.assign({key:k,name:k},o,extra?extra(k,o):{}));
 const li=(k,t)=>`<li><span class="dot ${k}"></span><span>${t}</span></li>`;
 
-const S={vis:'gestor',msg:'',pl:'',dimP:'cli',dimM:'cli',tm:'r',tab:'res',modo:'mes',d0:'',d1:'',mesCheio:false,emp:'',uf:'',cli:'',m0:0,m1:11,metric:'b',sort:{},q:{},lim:{},exp:new Set(),open:new Set()};
+const S={vis:'gestor',msg:'',pl:'',mcf:'neg',mcLim:15,dimP:'cli',dimM:'cli',tm:'r',tab:'res',modo:'mes',d0:'',d1:'',mesCheio:false,emp:'',uf:'',cli:'',m0:0,m1:11,metric:'b',sort:{},q:{},lim:{},exp:new Set(),open:new Set()};
 let DATA=null,META={},C=null,TABLES={},CHARTS={};
 
 /* =====================================================================
@@ -1000,6 +1001,27 @@ function mcEnts(dim){
   const t=sum(D.rows()),avg=t.b>0?t.mc/t.b:0;
   return {avg,list:ents(g,k=>({name:D.name(k)})).filter(x=>x.b>0).map(x=>({...x,m:x.mc/x.b,gap:x.mc-avg*x.b}))};
 }
+function mcClientes(key){
+  const rows=C.rows.filter(r=>(r.itemc||r.item)===key), Q=META.temQtd;
+  const by=ents(group(rows,r=>r.cli)).filter(x=>x.b!==0||x.mc!==0).map(x=>({...x,m:x.b>0?x.mc/x.b:null})).sort((a,b)=>a.mc-b.mc);
+  if(!by.length)return '<p class="note">Sem clientes no período.</p>';
+  return `<div class="tw"><table><thead><tr><th>Cliente</th><th class="r">Receita ${META.y1}</th>${Q?`<th class="r hm">Litros ${META.y1}</th>`:''}<th class="r">MC R$</th><th class="r">MC %</th></tr></thead><tbody>${by.map(c=>`<tr><td>${esc(c.name)}</td><td class="r">${fC(c.b)}</td>${Q?`<td class="r hm">${fL(c.qb)}</td>`:''}<td class="r ${c.mc<0?'mcneg':''}">${fC(c.mc)}</td><td class="r ${c.m!=null&&c.m<0?'mcneg':''}">${c.m!=null?fPm(c.m):'—'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const MCF={neg:['Negativa',x=>x.m<0],baixa:['0 a 10%',x=>x.m>=0&&x.m<0.1],todos:['Tudo abaixo de 10%',x=>x.m<0.1]};
+function cardMcItens(it){
+  const f=MCF[S.mcf]?S.mcf:'neg', lim=S.mcLim||15;
+  const lista=it.filter(MCF[f][1]).sort((a,b)=>a.gap-b.gap), mostra=lista.slice(0,lim);
+  const seg=`<div class="seg" role="group" aria-label="Faixa de margem">${Object.keys(MCF).map(k=>`<button data-mcf="${k}" aria-pressed="${f===k}">${MCF[k][0]} (${it.filter(MCF[k][1]).length})</button>`).join('')}</div>`;
+  const Q=META.temQtd, nc=4+(Q?1:0)+1;
+  let corpo='';
+  if(!mostra.length)corpo='<p class="note">Nenhum item nesta faixa no período.</p>';
+  else corpo=`<div class="tw"><table><thead><tr><th>Item</th><th class="r">Receita ${META.y1}</th>${Q?`<th class="r hm">Litros ${META.y1}</th>`:''}<th class="r">MC R$</th><th class="r">MC %</th><th class="r hm">Impacto</th></tr></thead><tbody>${mostra.map(x=>{
+    const k='mcx|'+x.key, op=S.exp.has(k);
+    return `<tr class="row ${op?'open':''}" data-mcx="${esc(x.key)}"><td>${esc(x.name)}${String(x.key)!==String(x.name)?`<span class="sub">${esc(x.key)}</span>`:''}</td><td class="r">${fC(x.b)}</td>${Q?`<td class="r hm">${fL(x.qb)}</td>`:''}<td class="r ${x.mc<0?'mcneg':''}">${fC(x.mc)}</td><td class="r ${x.m<0?'mcneg':''}">${fPm(x.m)}</td><td class="r hm">${fD(x.gap)}</td></tr>`+(op?`<tr class="det"><td colspan="${nc}">${mcClientes(x.key)}</td></tr>`:'');
+  }).join('')}</tbody></table></div>`+(lista.length>lim?`<button class="more" data-mcmais="1">Mostrar mais (${lista.length-lim})</button>`:'');
+  return `<div class="card"><div class="ch"><h3>Itens com margem baixa</h3>${seg}</div>
+  <p class="note" style="margin:2px 0 10px">Clique no item para ver em quais clientes ele foi vendido e a margem de cada um. Ordenado pelo impacto: quanto de MC falta para render a média da carteira.</p>${corpo}</div>`;
+}
 function vMc(){
   if(!META.temMc)return `<div class="card"><p class="note">Esta análise precisa da coluna R$ MC na planilha.</p></div>`;
   const y1=META.y1,rows=C.rows,tot=sum(rows),dim=S.dimM,avg=tot.b>0?tot.mc/tot.b:0;
@@ -1021,7 +1043,7 @@ function vMc(){
     ins.push(li('',`A MC mensal variou de <b>${fPm(mn.v)}</b> (${MESC[mn.m]}) a <b>${fPm(mx.v)}</b> (${MESC[mx.m]}).`));
     const l=mc[mc.length-1],p=mc[mc.length-2];
     ins.push(li(l.v>=p.v?'g':'r',`No último mês (${MESC[l.m]}), a MC foi <b>${fPm(l.v)}</b>, ${pp(l.v-p.v)} contra ${MESC[p.m]}.`))}
-  if(neg.length)ins.push(li('r',`<b>${neg.length} ${neg.length===1?'item tem':'itens têm'} MC negativa</b>: somam <b>${fD(negS)}</b> de margem sobre ${fC(negB)} de receita. O pior é <b>${esc(neg[0].name)}</b> (${fPm(neg[0].m)}, ${fD(neg[0].mc)}).`));
+  if(neg.length)ins.push(li('r',`<b>${neg.length} ${neg.length===1?'item tem':'itens têm'} MC negativa</b>: somam <b>${fD(negS)}</b> de margem sobre ${fC(negB)} de receita. O pior é <b>${esc(neg[0].name)}</b> (${fPm(neg[0].m)}, ${fD(neg[0].mc)}). A lista item a item, com os clientes, está logo abaixo.`));
   else ins.push(li('g','Nenhum item com MC negativa no período.'));
   const baixos=it.filter(x=>x.m<0.1&&x.m>=0);
   if(baixos.length)ins.push(li('y',`<b>${baixos.length} itens</b> têm MC entre 0 e 10%, com ${fC(baixos.reduce((s,x)=>s+x.b,0))} de receita (${fPm(baixos.reduce((s,x)=>s+x.b,0)/fb)}).`));
@@ -1037,6 +1059,7 @@ function vMc(){
   <div class="card"><h3 style="margin-bottom:10px">Insights sobre a margem de contribuição</h3><ul class="ins">${ins.join('')}</ul></div>
   ${chartTab('mc:main','MC % por mês',cfg,false,'A MC existe apenas para '+y1+', então não há comparação com '+META.y0+'. A comparação é entre meses e contra a média da carteira.')}
   <div class="card"><h3>Itens por faixa de margem</h3><p class="note" style="margin:2px 0 10px">Quanto da receita de ${y1} está em cada faixa de MC %.</p>${faixas}</div>
+  ${cardMcItens(it)}
   <div class="card"><div class="ch"><h3>Onde a margem está acima e abaixo da média</h3>${dimSeg('data-dimm',dim)}</div>
   <p class="note" style="margin:2px 0 10px">Média da carteira: ${fPm(avg)}. O impacto é quanto de MC o grupo tem a mais ou a menos do que teria se rendesse a média (MC − média × receita).</p>
   <div class="cols2"><div><h4 class="sec" style="margin-top:0">Abaixo da média</h4><div class="lst">${baixa.map(rowL).join('')||vazio2}</div></div><div><h4 class="sec" style="margin-top:0">Acima da média</h4><div class="lst">${alta.map(rowL).join('')||vazio2}</div></div></div></div>
@@ -1245,8 +1268,11 @@ function atalho(k){
   else if(k==='ano'){S.d0=iso(ini);S.d1=iso(ult)}
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-sort],[data-more],[data-exp],[data-metric],[data-go],[data-setcli],[data-modo],[data-atalho],[data-cheio],[data-tm],[data-emp],[data-dimp],[data-dimm],[data-vis]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-sort],[data-more],[data-exp],[data-metric],[data-go],[data-setcli],[data-modo],[data-atalho],[data-cheio],[data-tm],[data-emp],[data-dimp],[data-dimm],[data-vis],[data-mcf],[data-mcx],[data-mcmais]');if(!t)return;
   if(t.dataset.vis){setVis(t.dataset.vis);return}
+  if(t.dataset.mcf){S.mcf=t.dataset.mcf;S.mcLim=15;draw();return}
+  if(t.dataset.mcmais){S.mcLim=(S.mcLim||15)+25;draw();return}
+  if(t.dataset.mcx!==undefined){const k='mcx|'+t.dataset.mcx;S.exp.has(k)?S.exp.delete(k):S.exp.add(k);draw();return}
   if(t.dataset.dimp){S.dimP=t.dataset.dimp;draw();return}
   if(t.dataset.dimm){S.dimM=t.dataset.dimm;draw();return}
   if(t.dataset.emp!==undefined){S.emp=t.dataset.emp;draw();return}
