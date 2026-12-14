@@ -136,6 +136,10 @@ input[type=date]{font:14px system-ui,sans-serif;color:var(--ink);background:var(
 .digt .ci{min-width:98px;font-variant-numeric:tabular-nums}
 .digt .dsc{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .digt .falta{color:var(--bad)}
+.digt .dsc.comean{white-space:normal;line-height:1.25}
+.digt .dsc .sub{display:block;font-size:10px;color:var(--muted)}
+.digt .alt{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:4px;font:10px/1 system-ui,sans-serif;padding:2px 4px;margin-left:3px;cursor:pointer}
+.digt .alt.on{border-color:var(--accent);color:var(--accent);font-weight:700}
 .mcneg{color:var(--bad)}
 .digt tr.off td{opacity:.42}
 .digt tr.none{display:none}
@@ -1384,8 +1388,8 @@ function pedirArquivo(msg){
    A base de itens e os preços por cliente vêm do arquivo digitacao.enc,
    gerado por ferramentas/digitacao.html com o mesmo usuário e senha.
    ===================================================================== */
-const DG={aberta:false,base:null,estado:'',cli:'',linhas:[],sim:[]};
-const LN=()=>({c:'',qc:'',qp:'',pt:'',pc:'',pcm:false,prom:false,pol:'',cam:'',pro:'',neg:''});
+const DG={aberta:false,base:null,estado:'',cli:'',linhas:[],sim:[],ean:'N'};
+const LN=()=>({c:'',qc:'',qp:'',pt:'',pc:'',pcm:false,prom:false,pol:'',cam:'',pro:'',neg:'',ean:'',alts:null});
 const SM=()=>({t:'',p:'',d:''});
 function nbr(v){
   let s=String(v==null?'':v).trim();if(!s)return 0;
@@ -1399,12 +1403,31 @@ const pct3=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionD
 const ucod=v=>String(v==null?'':v).trim().toUpperCase();
 const itemDe=c=>{const b=DG.base;if(!b||!c)return null;return b.itens.get(c)||b.itens.get(c.replace(/^0+/,''))||null};
 const precoDe=c=>{const b=DG.base;if(!b||!DG.cli||!c)return 0;return b.precos.get(DG.cli+'|'+c)||b.precos.get(DG.cli+'|'+c.replace(/^0+/,''))||0};
+/* converte código de barras (EAN da unidade ou da caixa) no código de fábrica */
+function resolveCod(v){
+  const c=ucod(v);
+  if(!c)return {c:'',ean:'',alts:null};
+  if(itemDe(c)||!DG.base)return {c,ean:'',alts:null};
+  const d=c.replace(/\D/g,'');
+  if(d.length<8)return {c,ean:'',alts:null};
+  const lista=DG.base.eans.get(d)||DG.base.eans.get(d.replace(/^0+/,''));
+  if(!lista||!lista.length)return {c,ean:'',alts:null};
+  const R=DG.ean==='R', pref=lista.filter(x=>R===/R$/.test(x));
+  const use=(pref.length?pref:lista);
+  return {c:use[0],ean:d,alts:lista.length>1?lista.slice(0,6):null};
+}
+function aplicaCod(i,v){
+  const l=DG.linhas[i];if(!l)return;
+  const r=resolveCod(v);
+  l.c=r.c;l.ean=r.ean;l.alts=r.alts;
+  const el=$(`#pdig input[data-f="c"][data-i="${i}"]`);if(el&&el.value!==r.c)el.value=r.c;
+}
 function digSalvar(){
-  try{localStorage.setItem('dsh_dig',JSON.stringify({cli:DG.cli,linhas:DG.linhas,sim:DG.sim}))}catch(_){}
+  try{localStorage.setItem('dsh_dig',JSON.stringify({cli:DG.cli,ean:DG.ean,linhas:DG.linhas,sim:DG.sim}))}catch(_){}
 }
 function digCarregarLocal(){
   try{const j=JSON.parse(localStorage.getItem('dsh_dig')||'null');
-    if(j&&Array.isArray(j.linhas)){DG.cli=j.cli||'';DG.linhas=j.linhas.map(l=>Object.assign(LN(),l));DG.sim=(j.sim||[]).map(s=>Object.assign(SM(),s))}}catch(_){}
+    if(j&&Array.isArray(j.linhas)){DG.cli=j.cli||'';DG.ean=j.ean==='R'?'R':'N';DG.linhas=j.linhas.map(l=>Object.assign(LN(),l));DG.sim=(j.sim||[]).map(s=>Object.assign(SM(),s))}}catch(_){}
   while(DG.linhas.length<8)DG.linhas.push(LN());
   while(DG.sim.length<6)DG.sim.push(SM());
 }
@@ -1424,9 +1447,10 @@ async function carregarBaseDig(){
     if(!pt)throw new Error('senha');
     const txt=new TextDecoder().decode(await new Response(new Blob([new Uint8Array(pt)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     const j=JSON.parse(txt), itens=new Map(), precos=new Map(), cls=new Set();
-    (j.itens||[]).forEach(a=>itens.set(ucod(a[0]),{d:a[1]||'',pb:+a[2]||0,pl:+a[3]||0}));
+    const eans=new Map(), poe=(v,c)=>{const t=String(v||'').replace(/\D/g,'');if(t.length<8)return;const l=eans.get(t);if(l){if(!l.includes(c))l.push(c)}else eans.set(t,[c])};
+    (j.itens||[]).forEach(a=>{const c=ucod(a[0]);itens.set(c,{d:a[1]||'',pb:+a[2]||0,pl:+a[3]||0,ean:String(a[4]||''),dun:String(a[5]||'')});poe(a[4],c);poe(a[5],c)});
     (j.precos||[]).forEach(a=>{const cc=String(a[0]).trim();cls.add(cc);precos.set(cc+'|'+ucod(a[1]),+a[2]||0)});
-    DG.base={itens,precos,gerado:j.gerado||'',clientes:[...cls]};
+    DG.base={itens,precos,eans,gerado:j.gerado||'',clientes:[...cls]};
     st='ok';
   }catch(e){st=['semarquivo','semchave','senha','formato'].includes(e.message)?e.message:'erro'}
   DG.estado=st;
@@ -1465,12 +1489,14 @@ function renderDig(){
   let h=avisoBase();
   h+=`<div class="card"><div class="ch"><h3>Pedido</h3>
     <div class="digbt">
+      <span class="note" style="align-self:center">Código de barras vira</span>
+      <div class="seg" role="group" aria-label="Como converter o código de barras"><button data-ean="N" aria-pressed="${DG.ean!=='R'}">Código normal</button><button data-ean="R" aria-pressed="${DG.ean==='R'}">Código R</button></div>
       <button class="more" data-dig="add">+ 5 linhas</button>
       <button class="more" data-dig="limpar">Limpar pedido</button>
     </div></div>
     <div class="digtot" id="digtot"></div>
     <div class="tw digt"><table><thead><tr><th>Código</th><th>Descrição</th><th class="r">Peso item</th><th class="r">Peso total</th><th class="r">Qtd cliente</th><th class="r">Qtd pedido</th><th class="r">Preço tabela</th><th class="r">Preço cliente</th><th class="r">Desc %</th><th></th></tr></thead><tbody id="digb">${DG.linhas.map(linhaHtml).join('')}</tbody></table></div>
-    <p class="note" style="margin-top:8px">Digite o código ou parte do nome do produto: a descrição e o peso bruto vêm sozinhos. Dá para colar uma coluna inteira de códigos (ou códigos e quantidades) direto no campo de código. <b>Enter</b> pula para a quantidade. O <b>Desc %</b> sai dos preços e já entra em DESC PROMO no bloco de copiar.</p>
+    <p class="note" style="margin-top:8px">Digite o código ou parte do nome do produto: a descrição e o peso bruto vêm sozinhos. Dá para colar uma coluna inteira de códigos (ou códigos e quantidades) direto no campo de código. Se o que você colar for <b>código de barras</b>, ele vira o código de fábrica sozinho. <b>Enter</b> pula para a quantidade. O <b>Desc %</b> sai dos preços e já entra em DESC PROMO no bloco de copiar.</p>
     <datalist id="digdl"></datalist></div>`;
   h+=`<div class="cols2dig"><div class="card"><div class="ch"><h3>Digitação rápida — só copiar e colar</h3>
     <div class="digbt"><button class="more" data-dig="copiar">Copiar tudo</button><button class="more" data-dig="copiar2">Copiar só código e quantidade</button></div></div>
@@ -1492,8 +1518,9 @@ function atualizarLinha(i){
   const c=ucod(l.c), it=itemDe(c), p=$(`#pdig [data-pb="${i}"]`);
   if(!p)return;
   const dsc=$(`#pdig [data-d="${i}"]`), tot=$(`#pdig [data-pt="${i}"]`), ds=$(`#pdig [data-ds="${i}"]`);
-  dsc.textContent=it?it.d:(c?'código não encontrado na base':'');
-  dsc.className='dsc'+(c&&!it?' falta':'');
+  dsc.innerHTML=(it?esc(it.d):(c?'código não encontrado na base':''))+
+    (l.ean?`<span class="sub">EAN ${esc(l.ean)}${l.alts&&l.alts.length>1?' · '+l.alts.map(a=>`<button class="alt${a===c?' on':''}" data-alt="${i}|${esc(a)}">${esc(a)}</button>`).join(''):''}</span>`:'');
+  dsc.className='dsc'+(c&&!it?' falta':'')+(l.ean?' comean':'');
   p.textContent=it&&it.pb?n3(it.pb):'';
   const qp=nbr(l.qp);
   tot.textContent=it&&it.pb&&qp?n3(it.pb*qp):'';
@@ -1532,7 +1559,7 @@ function sugestoes(txt){
   const qn=q.normalize('NFD').replace(/[̀-ͯ]/g,'');
   const out=[];
   for(const [cod,it] of DG.base.itens){
-    if(cod.startsWith(q)||it.d.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(qn)){out.push(`<option value="${esc(cod)}">${esc(it.d)}</option>`);if(out.length>=25)break}
+    if(cod.startsWith(q)||(it.ean&&it.ean.startsWith(q))||(it.dun&&it.dun.startsWith(q))||it.d.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(qn)){out.push(`<option value="${esc(cod)}">${esc(it.d)}</option>`);if(out.length>=25)break}
   }
   dl.innerHTML=out.join('');
 }
@@ -1603,7 +1630,15 @@ $('#pdig').addEventListener('input',e=>{
   }
   if(t.dataset.s!==undefined&&!isNaN(i)){DG.sim[i][t.dataset.s]=t.value;simCalc(i,t.dataset.s)}
 });
+$('#pdig').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.f!=='c')return;
+  aplicaCod(+t.dataset.i,t.value);atualizarDig();
+});
 $('#pdig').addEventListener('click',e=>{
+  const al=e.target.closest('[data-alt]');
+  if(al){const [i,cod]=al.dataset.alt.split('|');const l=DG.linhas[+i];if(l){l.c=cod;const el=$(`#pdig input[data-f="c"][data-i="${i}"]`);if(el)el.value=cod;atualizarDig()}return}
+  const eb=e.target.closest('[data-ean]');
+  if(eb){DG.ean=eb.dataset.ean==='R'?'R':'N';DG.linhas.forEach((l,i)=>{if(l.ean)aplicaCod(i,l.ean)});renderDig();return}
   const b=e.target.closest('[data-dig],[data-del],[data-dels]');if(!b)return;
   if(b.dataset.del!==undefined){const i=+b.dataset.del;DG.linhas[i]=LN();renderDig();return}
   if(b.dataset.dels!==undefined){const i=+b.dataset.dels;DG.sim[i]=SM();renderDig();return}
@@ -1622,7 +1657,7 @@ $('#pdig').addEventListener('click',e=>{
 $('#pdig').addEventListener('keydown',e=>{
   const t=e.target;if(e.key!=='Enter'||t.dataset.f===undefined)return;
   e.preventDefault();const i=+t.dataset.i;
-  if(t.dataset.f==='c'){const n=$(`#pdig input[data-f="qp"][data-i="${i}"]`);if(n){n.focus();n.select()}}
+  if(t.dataset.f==='c'){aplicaCod(i,t.value);atualizarDig();const n=$(`#pdig input[data-f="qp"][data-i="${i}"]`);if(n){n.focus();n.select()}}
   else{if(i===DG.linhas.length-1)addLinhas(1);
     const n=$(`#pdig input[data-f="c"][data-i="${i+1}"]`);if(n)n.focus()}
 });
@@ -1644,7 +1679,7 @@ $('#pdig').addEventListener('paste',e=>{
     const l=DG.linhas[i];
     p.forEach((v,k)=>{
       const campo=ord[c0+k];if(!campo)return;
-      l[campo]=campo==='c'?ucod(v):v;
+      if(campo==='c'){const r=resolveCod(v);l.c=r.c;l.ean=r.ean;l.alts=r.alts}else l[campo]=v;
       if(campo==='pc')l.pcm=v!=='';
       if(campo==='pro')l.prom=v!=='';
       const el=$(`#pdig input[data-f="${campo}"][data-i="${i}"]`);if(el)el.value=l[campo];
