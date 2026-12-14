@@ -77,8 +77,11 @@ td .sub{display:block;color:var(--muted);font-size:11.5px}
 .fact{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px}
 .fact span{display:block;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
 .more{display:block;margin:10px auto 0;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 16px;height:40px;border-radius:8px;cursor:pointer;font:600 13px system-ui,sans-serif}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg{display:inline-flex;align-self:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--surface);color:var(--ink2);height:34px;padding:0 12px;cursor:pointer;font:600 12.5px system-ui,sans-serif}
+.seg button:first-child{border-radius:7px 0 0 7px}
+.seg button:last-child{border-radius:0 7px 7px 0}
+.seg button:only-child{border-radius:7px}
 .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:0 0 6px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -1388,7 +1391,7 @@ function pedirArquivo(msg){
    A base de itens e os preços por cliente vêm do arquivo digitacao.enc,
    gerado por ferramentas/digitacao.html com o mesmo usuário e senha.
    ===================================================================== */
-const DG={aberta:false,base:null,estado:'',cli:'',linhas:[],sim:[],ean:'N'};
+const DG={aberta:false,base:null,estado:'',cli:'',linhas:[],sim:[],ean:'F',prefR:false};
 const LN=()=>({c:'',qc:'',qp:'',pt:'',pc:'',pcm:false,prom:false,pol:'',cam:'',pro:'',neg:'',ean:'',alts:null});
 const SM=()=>({t:'',p:'',d:''});
 function nbr(v){
@@ -1407,12 +1410,12 @@ const precoDe=c=>{const b=DG.base;if(!b||!DG.cli||!c)return 0;return b.precos.ge
 function resolveCod(v){
   const c=ucod(v);
   if(!c)return {c:'',ean:'',alts:null};
-  if(itemDe(c)||!DG.base)return {c,ean:'',alts:null};
+  if(DG.ean!=='E'||itemDe(c)||!DG.base)return {c,ean:'',alts:null};
   const d=c.replace(/\D/g,'');
   if(d.length<8)return {c,ean:'',alts:null};
   const lista=DG.base.eans.get(d)||DG.base.eans.get(d.replace(/^0+/,''));
   if(!lista||!lista.length)return {c,ean:'',alts:null};
-  const R=DG.ean==='R', pref=lista.filter(x=>R===/R$/.test(x));
+  const pref=lista.filter(x=>DG.prefR===/R$/.test(x));
   const use=(pref.length?pref:lista);
   return {c:use[0],ean:d,alts:lista.length>1?lista.slice(0,6):null};
 }
@@ -1423,11 +1426,11 @@ function aplicaCod(i,v){
   const el=$(`#pdig input[data-f="c"][data-i="${i}"]`);if(el&&el.value!==r.c)el.value=r.c;
 }
 function digSalvar(){
-  try{localStorage.setItem('dsh_dig',JSON.stringify({cli:DG.cli,ean:DG.ean,linhas:DG.linhas,sim:DG.sim}))}catch(_){}
+  try{localStorage.setItem('dsh_dig',JSON.stringify({cli:DG.cli,ean:DG.ean,prefR:DG.prefR,linhas:DG.linhas,sim:DG.sim}))}catch(_){}
 }
 function digCarregarLocal(){
   try{const j=JSON.parse(localStorage.getItem('dsh_dig')||'null');
-    if(j&&Array.isArray(j.linhas)){DG.cli=j.cli||'';DG.ean=j.ean==='R'?'R':'N';DG.linhas=j.linhas.map(l=>Object.assign(LN(),l));DG.sim=(j.sim||[]).map(s=>Object.assign(SM(),s))}}catch(_){}
+    if(j&&Array.isArray(j.linhas)){DG.cli=j.cli||'';DG.ean=j.ean==='E'?'E':'F';DG.prefR=!!j.prefR;DG.linhas=j.linhas.map(l=>Object.assign(LN(),l));DG.sim=(j.sim||[]).map(s=>Object.assign(SM(),s))}}catch(_){}
   while(DG.linhas.length<8)DG.linhas.push(LN());
   while(DG.sim.length<6)DG.sim.push(SM());
 }
@@ -1489,14 +1492,14 @@ function renderDig(){
   let h=avisoBase();
   h+=`<div class="card"><div class="ch"><h3>Pedido</h3>
     <div class="digbt">
-      <span class="note" style="align-self:center">Código de barras vira</span>
-      <div class="seg" role="group" aria-label="Como converter o código de barras"><button data-ean="N" aria-pressed="${DG.ean!=='R'}">Código normal</button><button data-ean="R" aria-pressed="${DG.ean==='R'}">Código R</button></div>
+      <span class="note" style="align-self:center">Vou colar</span>
+      <div class="seg" role="group" aria-label="O que você vai colar no campo código"><button data-ean="F" aria-pressed="${DG.ean!=='E'}">Código Fábrica</button><button data-ean="E" aria-pressed="${DG.ean==='E'}">Código EAN</button></div>
       <button class="more" data-dig="add">+ 5 linhas</button>
       <button class="more" data-dig="limpar">Limpar pedido</button>
     </div></div>
     <div class="digtot" id="digtot"></div>
     <div class="tw digt"><table><thead><tr><th>Código</th><th>Descrição</th><th class="r">Peso item</th><th class="r">Peso total</th><th class="r">Qtd cliente</th><th class="r">Qtd pedido</th><th class="r">Preço tabela</th><th class="r">Preço cliente</th><th class="r">Desc %</th><th></th></tr></thead><tbody id="digb">${DG.linhas.map(linhaHtml).join('')}</tbody></table></div>
-    <p class="note" style="margin-top:8px">Digite o código ou parte do nome do produto: a descrição e o peso bruto vêm sozinhos. Dá para colar uma coluna inteira de códigos (ou códigos e quantidades) direto no campo de código. Se o que você colar for <b>código de barras</b>, ele vira o código de fábrica sozinho. <b>Enter</b> pula para a quantidade. O <b>Desc %</b> sai dos preços e já entra em DESC PROMO no bloco de copiar.</p>
+    <p class="note" style="margin-top:8px">Digite o código ou parte do nome do produto: a descrição e o peso bruto vêm sozinhos. Dá para colar uma coluna inteira de códigos (ou códigos e quantidades) direto no campo de código. Em <b>Código EAN</b>, o código de barras (da unidade ou da caixa) vira o código de fábrica sozinho; quando o mesmo EAN serve a mais de um código, escolha no botãozinho que aparece embaixo da descrição. <b>Enter</b> pula para a quantidade. O <b>Desc %</b> sai dos preços e já entra em DESC PROMO no bloco de copiar.</p>
     <datalist id="digdl"></datalist></div>`;
   h+=`<div class="cols2dig"><div class="card"><div class="ch"><h3>Digitação rápida — só copiar e colar</h3>
     <div class="digbt"><button class="more" data-dig="copiar">Copiar tudo</button><button class="more" data-dig="copiar2">Copiar só código e quantidade</button></div></div>
@@ -1636,9 +1639,13 @@ $('#pdig').addEventListener('change',e=>{
 });
 $('#pdig').addEventListener('click',e=>{
   const al=e.target.closest('[data-alt]');
-  if(al){const [i,cod]=al.dataset.alt.split('|');const l=DG.linhas[+i];if(l){l.c=cod;const el=$(`#pdig input[data-f="c"][data-i="${i}"]`);if(el)el.value=cod;atualizarDig()}return}
+  if(al){const [i,cod]=al.dataset.alt.split('|');const l=DG.linhas[+i];if(l){l.c=cod;DG.prefR=/R$/.test(cod);const el=$(`#pdig input[data-f="c"][data-i="${i}"]`);if(el)el.value=cod;atualizarDig()}return}
   const eb=e.target.closest('[data-ean]');
-  if(eb){DG.ean=eb.dataset.ean==='R'?'R':'N';DG.linhas.forEach((l,i)=>{if(l.ean)aplicaCod(i,l.ean)});renderDig();return}
+  if(eb){const novo=eb.dataset.ean==='E'?'E':'F';
+    if(novo!==DG.ean){DG.ean=novo;
+      if(novo==='E')DG.linhas.forEach((l,i)=>{const v=l.ean||l.c;if(v&&!itemDe(ucod(l.c)))aplicaCod(i,v)});
+      renderDig();}
+    return}
   const b=e.target.closest('[data-dig],[data-del],[data-dels]');if(!b)return;
   if(b.dataset.del!==undefined){const i=+b.dataset.del;DG.linhas[i]=LN();renderDig();return}
   if(b.dataset.dels!==undefined){const i=+b.dataset.dels;DG.sim[i]=SM();renderDig();return}
