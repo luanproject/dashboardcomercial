@@ -759,11 +759,60 @@ function vResumo(){
   h+=`<div class="card"><h3 style="margin-bottom:10px">Clientes</h3><div class="tw"><table><thead><tr><th>Cliente</th><th class="r">${META.y1}</th><th class="r">Var.</th><th class="r hm">% total</th>${META.temMc?'<th class="r hm">MC %</th>':''}</tr></thead><tbody>${ordered.filter(x=>x.a||x.b).map(x=>`<tr class="row" data-go="${esc(x.name)}"><td>${esc(x.name)}</td><td class="r">${fC(x.b)}</td><td class="r">${vtag(x.a,x.b)}</td><td class="r hm">${tb>0?fP(x.b/tb):'—'}</td>${META.temMc?`<td class="r hm">${x.b>0?fP(x.mc/x.b):'—'}</td>`:''}</tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Toque em um cliente para ver a análise completa.</p></div>`;
   return h;
 }
+/* ---------- panorama da aba: destaques, pontos de atenção e plano de ação ---------- */
+function cardPanorama(tit,sing,plur,es,g='m'){
+  const y0=META.y0,y1=META.y1,Q=META.temQtd,M=META.temMc;
+  const F=g==='f', novoW=F?'nova':'novo', novosW=F?'novas':'novos', artP=F?'as':'os', artS=F?'a':'o';
+  const L=es.filter(x=>x.a||x.b);
+  if(L.length<2)return '';
+  const T=L.reduce((s,x)=>({a:s.a+x.a,b:s.b+x.b,qa:s.qa+x.qa,qb:s.qb+x.qb,mc:s.mc+x.mc}),{a:0,b:0,qa:0,qb:0,mc:0});
+  const avg=T.b>0?T.mc/T.b:0;
+  const gs=L.map(x=>({...x,m:x.b>0?x.mc/x.b:null,gap:x.b>0?x.mc-avg*x.b:0,d:x.b-x.a}));
+  const ord=[...gs].sort((x,y)=>y.b-x.b), ativos=gs.filter(x=>x.b>0), ativos0=gs.filter(x=>x.a>0);
+  const up=gs.filter(x=>x.a>0&&x.d>0).sort((x,y)=>y.d-x.d);
+  const dn=gs.filter(x=>x.a>0&&x.b>0&&x.d<0).sort((x,y)=>x.d-y.d);
+  const perd=gs.filter(x=>x.a>0&&x.b<=0).sort((x,y)=>y.a-x.a);
+  const nov=gs.filter(x=>x.a<=0&&x.b>0).sort((x,y)=>y.b-x.b);
+  const soma=(arr,k)=>arr.reduce((s,x)=>s+x[k],0);
+  const nd=(a,n=3)=>a.slice(0,n).map(x=>`${esc(x.name)} (${fD(x.d)})`).join('; ');
+  const D=[],A=[],P=[];
+  const p=pct(T.a,T.b);
+  D.push(li(p==null||p>=0?'g':'r',`<b>${ativos.length}</b> ${ativos.length===1?sing:plur} com venda em ${y1} (${y0}: ${ativos0.length}) · ${fC(T.b)} ${p!=null?`<b>${fV(p)}</b>`:''} contra ${fC(T.a)}.`));
+  if(ord.length>2){const t3=ord.slice(0,3);D.push(li('',`Maiores: <b>${t3.map(x=>`${esc(x.name)} (${fC(x.b)}, ${fV(pct(x.a,x.b))})`).join('; ')}</b>.`))}
+  if(up.length)D.push(li('g',`Quem mais cresceu: <b>${nd(up,3)}</b>${up.length>3?` · ${up.length} ${plur} em alta`:''}.`));
+  if(nov.length)D.push(li('g',`<b>${nov.length}</b> ${nov.length===1?sing+' '+novoW:plur+' '+novosW} em ${y1}, somando ${fC(soma(nov,'b'))}: ${nomes(nov,3)}.`));
+  if(Q){const uq=gs.filter(x=>x.qa>0&&x.qb>x.qa).sort((x,y)=>(y.qb-y.qa)-(x.qb-x.qa));
+    if(uq.length)D.push(li('g',`Maior ganho de volume: <b>${esc(uq[0].name)}</b> (${fL(uq[0].qb-uq[0].qa)} a mais, ${fV(pct(uq[0].qa,uq[0].qb))}).`));}
+  if(M&&T.b>0){const bons=ord.slice(0,8).filter(x=>x.m!=null).sort((x,y)=>y.m-x.m);
+    if(bons.length)D.push(li('g',`Melhor margem entre os maiores: <b>${esc(bons[0].name)}</b>, MC ${fPm(bons[0].m)} (média ${fP(avg)}).`));}
+  if(dn.length)A.push(li('y',`Maiores quedas: <b>${nd(dn,3)}</b>${dn.length>3?` · ${dn.length} ${plur} em queda, somando ${fC(Math.abs(soma(dn,'d')))}`:''}.`));
+  if(perd.length)A.push(li('r',`<b>${perd.length}</b> ${perd.length===1?sing+' sem venda':plur+' sem venda'} em ${y1} (${fC(soma(perd,'a'))} em ${y0}): ${nomes(perd,4)}.`));
+  if(ord.length>7&&T.b>0){const s5=soma(ord.slice(0,5),'b')/T.b;
+    A.push(li(s5>0.6?'y':'',`Os 5 maiores concentram <b>${fP(s5)}</b> da receita${s5>0.6?' — dependência alta':''}.`));}
+  if(M&&T.b>0){const ruins=[...gs].filter(x=>x.b>0).sort((x,y)=>x.gap-y.gap);
+    if(ruins.length&&ruins[0].gap<0)A.push(li('r',`Pior margem contra a média: <b>${esc(ruins[0].name)}</b>, MC ${fPm(ruins[0].m)} (${pp(ruins[0].m-avg)} contra a média), equivale a ${fD(ruins[0].gap)} de MC.`));}
+  let pq=null;
+  if(Q){const pr=gs.filter(x=>x.qa>0&&x.qb>0&&x.a>0&&x.b>0&&x.b>=T.b*0.004).map(x=>{const p0=x.a/x.qa,p1=x.b/x.qb;return {...x,p0,p1,dp:p1/p0-1,imp:(p0-p1)*x.qb}}).filter(x=>x.dp<-0.03).sort((x,y)=>y.imp-x.imp);
+    if(pr.length){pq=pr[0];A.push(li('y',`Preço médio em queda em <b>${esc(pq.name)}</b>: de ${BRL2.format(pq.p0)}/L para ${BRL2.format(pq.p1)}/L (${fV(pq.dp)}), o que pesa ${fC(pq.imp)} no período.`));}}
+  if(!A.length)A.push(li('g','Nenhum ponto de atenção relevante no período.'));
+  if(perd.length)P.push({p:'alta',a:`Retomar ${perd.length===1?artS+' '+sing:artP+' '+plur} sem venda: ${nomes(perd,3)}`,e:`${perd.length} sem venda em ${y1}`,i:`${fC(soma(perd,'a'))} de ${y0}`});
+  if(dn.length)P.push({p:'alta',a:`Plano de recuperação: ${nomes(dn,3)}`,e:`Queda de ${fC(Math.abs(soma(dn.slice(0,5),'d')))} nos 5 maiores recuos`,i:`Voltar ao patamar de ${y0}`});
+  if(M){const ruins=[...gs].filter(x=>x.b>0&&x.gap<0).sort((x,y)=>x.gap-y.gap);
+    if(ruins.length)P.push({p:'media',a:`Rever preço ou mix de ${esc(ruins[0].name)}`,e:`MC ${fPm(ruins[0].m)} contra média de ${fP(avg)}`,i:`${fC(Math.abs(ruins[0].gap))} de MC`});}
+  if(nov.length)P.push({p:'media',a:`Firmar ${nov.length===1?artS+' '+sing+' '+novoW:artP+' '+plur+' '+novosW}: ${nomes(nov,3)}`,e:`${fC(soma(nov,'b'))} já em ${y1}`,i:'Repetir a venda nos próximos meses'});
+  if(pq)P.push({p:'media',a:`Conferir o preço de ${esc(pq.name)}`,e:`${BRL2.format(pq.p0)}/L para ${BRL2.format(pq.p1)}/L (${fV(pq.dp)})`,i:`${fC(pq.imp)} no período`});
+  if(up.length>0&&ord.length>3)P.push({p:'media',a:`Repetir o que deu certo em ${esc(up[0].name)} nos demais`,e:`${fD(up[0].d)} contra ${y0}`,i:'Mesma ação na carteira'});
+  return `<div class="cols2" style="margin:14px 0">
+    <div class="card"><h3 style="margin-bottom:10px">Destaques · ${esc(tit)}</h3><ul class="ins">${D.join('')}</ul></div>
+    <div class="card"><h3 style="margin-bottom:10px">Pontos de atenção</h3><ul class="ins">${A.join('')}</ul></div></div>`+
+   (P.length?`<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">Possíveis planos de ação</h3><div class="plan"><div class="pr ph"><span>Prioridade</span><span>Ação</span><span>Evidência</span><span>Potencial</span></div>${P.slice(0,5).map(x=>`<div class="pr"><span><span class="pri ${x.p}">${x.p==='alta'?'Alta':'Média'}</span></span><span>${x.a}</span><span><small>Evidência:</small>${x.e}</span><span><small>Potencial:</small>${x.i}</span></div>`).join('')}</div><p class="note" style="margin-top:8px">Sugestões a partir dos números do período escolhido. Os valores são o que está em jogo, não uma promessa de ganho.</p></div>`:'');
+}
 function vClientes(){
   const cl=ents(group(C.rows,r=>r.cli)).filter(x=>x.a||x.b).sort((x,y)=>y.b-x.b), tb=C.totAll.b;
   if(!cl.length)return '<div class="card">Sem dados para os filtros escolhidos.</div>';
   const T={nClientes:cl.length};
-  return cl.map(c=>{
+  const pan=cardPanorama('Clientes','cliente','clientes',cl);
+  return empBar()+cl.map(c=>{
     const op=S.open.has(c.name)||cl.length===1, ins=op?insightsCliente(c,T):null;
     let body='';
     if(op){
@@ -782,17 +831,17 @@ function vClientes(){
       ${ufs.length>1?`<h4 class="sec">Por estado</h4><div class="pills">${ufs.map(u=>`<span>${esc(u.name)} · ${fC(u.b)}</span>`).join('')}</div>`:''}</div>`;
     }
     return `<details class="cli" data-cli="${esc(c.name)}" ${op?'open':''}><summary><span class="nm">${esc(c.name)}</span><span>${vtag(c.a,c.b)}</span><span class="sm"><b>${fC(c.b)}</b> em ${META.y1} · ${META.y0}: ${fC(c.a)} · ${tb>0?fP(c.b/tb):'—'} da carteira ${META.temMc&&c.b>0?'· MC '+fP(c.mc/c.b):''}${META.temQtd?` · ${fL(c.qb)} ${vtag(c.qa,c.qb)}`:''} · ${stag(c.a,c.b)}</span><span class="bar"><i style="width:${tb>0?Math.min(100,c.b/tb*100):0}%"></i></span></summary>${body}</details>`;
-  }).join('');
+  }).join('')+pan;
 }
 const bcol=n=>{const k=String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();return ['hidracor','iquine','hipercor'].includes(k)?`var(--br-${k})`:'var(--br-outra)'};
 function empBar(top){
   if(META.emps.length<2||(cliMode()&&!top))return '';
   const b=(v,l,i)=>`<button data-emp="${esc(v)}" aria-pressed="${S.emp===v}">${i>=0?`<i class="sq" style="background:${bcol(v)}"></i>`:''}${esc(l)}</button>`;
-  return `<div class="empbar"><div class="seg" role="group" aria-label="Marca">${b('','Ambas',-1)}${META.emps.map((x,i)=>b(x,x,i)).join('')}</div></div>`;
+  return `<div class="empbar"><div class="seg" role="group" aria-label="Marca">${b('','Todas',-1)}${META.emps.map((x,i)=>b(x,x,i)).join('')}</div></div>`;
 }
-const vFam=()=>empBar()+rankCard('fam','Famílias comerciais',ents(group(C.rows,r=>r.fam),k=>({sub:''})),r=>r.fam,{search:true});
-const vItem=()=>empBar()+rankCard('item','Itens',ents(group(C.rows,r=>r.item+'§'+r.itemc),k=>({name:k.split('§')[0],sub:k.split('§')[1]})).map(e=>e),r=>r.item+'§'+r.itemc,{search:true});
-const vLinha=()=>empBar()+rankCard('linha','Linha comercial',ents(group(C.rows,r=>r.linha)),r=>r.linha)+(META.temMarca&&META.pls.length>1?rankCard('emp','Planta de faturamento',ents(group(C.rows,r=>r.pl)),r=>r.pl):(!META.temMarca&&META.emps.length>1?rankCard('emp','Empresa do grupo',ents(group(C.rows,r=>r.emp)),r=>r.emp):''));
+const vFam=()=>empBar()+rankCard('fam','Famílias comerciais',ents(group(C.rows,r=>r.fam),k=>({sub:''})),r=>r.fam,{search:true})+cardPanorama('Famílias','família','famílias',ents(group(C.rows,r=>r.fam)),'f');
+const vItem=()=>empBar()+rankCard('item','Itens',ents(group(C.rows,r=>r.item+'§'+r.itemc),k=>({name:k.split('§')[0],sub:k.split('§')[1]})).map(e=>e),r=>r.item+'§'+r.itemc,{search:true})+cardPanorama('Itens','item','itens',ents(group(C.rows,r=>r.item+'§'+r.itemc),k=>({name:k.split('§')[0]})));
+const vLinha=()=>empBar()+rankCard('linha','Linha comercial',ents(group(C.rows,r=>r.linha)),r=>r.linha)+(META.temMarca&&META.pls.length>1?rankCard('emp','Planta de faturamento',ents(group(C.rows,r=>r.pl)),r=>r.pl):(!META.temMarca&&META.emps.length>1?rankCard('emp','Empresa do grupo',ents(group(C.rows,r=>r.emp)),r=>r.emp):''))+cardPanorama('Linhas comerciais','linha','linhas',ents(group(C.rows,r=>r.linha)),'f');
 const vUf=()=>empBar()+rankCard('uf','Estado',ents(group(C.rows,r=>r.uf)),r=>r.uf);
 /* ---------- aba MARCA (a marca é a coluna "Marca"; sem ela, usa "Grupo Empresa") ---------- */
 function vMarca(){
